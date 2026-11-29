@@ -296,7 +296,7 @@ footer .mono { word-break: break-all; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-<link rel="stylesheet" href="./theme.css">
+<link rel="stylesheet" href="./theme.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">跳到结果正文</a>
@@ -305,7 +305,7 @@ footer .mono { word-break: break-all; }
     <a class="brand" href="#top" aria-label="拓扑氢分组评测，回到页首"><span class="brand-mark" aria-hidden="true">H</span>拓扑氢分组评测</a>
     <nav class="nav" aria-label="章节">
       <a href="#task">题目</a><a href="#leaderboard">排行榜</a><a href="#gap">差距</a>
-      <a href="#hard-graphs">难图</a><a href="#failures">失败</a><a href="#exp2">表征</a>
+      <a href="#hard-graphs">难图</a><a href="#failures">失败</a><a href="#trajectory">推理轨迹</a><a href="#exp2">表征</a>
       <a href="#methods">方法与局限</a><a href="#next">下一步</a>
     </nav>
     <a class="repo-link" href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub ↗</a>
@@ -319,7 +319,7 @@ footer .mono { word-break: break-all; }
       <div class="hero-text">
         <div class="eyebrow">LLM Reasoning on Molecular Graphs</div>
         <h1>同一道分子图题，<br><span class="hl">换种写法</span>差多少？</h1>
-        <p class="lede">8 个模型配置、50 个天然分子、两种答案写法。把氢对关系压成一串，或按氢原子逐行写出，再用 48 张构造图检验模型如何判断对称性。</p>
+        <p class="lede">50 个天然分子、两种答案写法。把氢对关系压成一串，或按氢原子逐行写出，再用 48 张构造图检验模型如何判断对称性。</p>
         <div class="hero-actions"><a class="primary" href="#leaderboard">查看模型结果 ↓</a><a class="secondary" href="#task">交互分子示例</a></div>
       </div>
       <figure class="hero-fig">
@@ -383,6 +383,7 @@ footer .mono { word-break: break-all; }
         </div>
         <button type="button" class="ghost-l" id="lbAll">全部展开</button>
       </div>
+      <p id="kimiReviewNote" class="review-note" hidden></p>
       <div class="lb" id="lb" role="list"></div>
     </div>
   </section>
@@ -445,10 +446,25 @@ footer .mono { word-break: break-all; }
     </div>
   </section>
 
+
+  <section id="trajectory">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">06 · 推理轨迹</span>
+        <h2>从分组判断到最终答卷</h2>
+        <p class="muted">把模型输出的可见推理文本与同题答卷、离线评分对齐，定位位宽失误、过度合并和过度拆分。案例只展示可核验的文本与答卷之间的对应关系。</p>
+      </div>
+      <div id="traceCoverage" class="trace-coverage" aria-label="轨迹归档范围"></div>
+      <div class="plate trace-lab">
+        <div id="traceControls" class="trace-controls" role="group" aria-label="轨迹案例"></div>
+        <div id="traceCase" class="trace-case" aria-live="polite"><p class="muted">正在加载轨迹案例。</p></div>
+      </div>
+    </div>
+  </section>
   <section id="exp2">
     <div class="wrap">
       <div class="sec-head">
-        <span class="k">06 · 推理文本表征</span>
+        <span class="k">07 · 推理文本表征</span>
         <h2>说明文字已经写出了答案</h2>
         <p class="muted">实验二用每份作答附带的一句中文说明，预测这份作答对不对。比较结构特征 G、文字特征 T 和 Qwen3-8B 读这段说明的内部向量 E（第 32 层），都用留题交叉验证的 AUROC。只有两组样本的对错数量够做分析。</p>
       </div>
@@ -468,7 +484,7 @@ footer .mono { word-break: break-all; }
   <section id="methods">
     <div class="wrap">
       <div class="sec-head">
-        <span class="k">07 · 方法与局限</span>
+        <span class="k">08 · 方法与局限</span>
         <h2>怎么采集，哪里不完美</h2>
         <p class="muted">题目、题面、判分规则在采集前冻结。每道计划题只请求一次，失败、截断、拦截都留在分母里。订阅模型按 10 题一个对话手工采集，API 模型逐题自动采集。</p>
       </div>
@@ -488,7 +504,7 @@ footer .mono { word-break: break-all; }
   <section id="next">
     <div class="wrap">
       <div class="sec-head">
-        <span class="k">08 · 下一步</span>
+        <span class="k">09 · 下一步</span>
         <h2>把强模型的理由交给 Qwen3-8B</h2>
         <p class="muted">协议初稿：在 37 张同时有正确和错误理由的难图上，把理由放在题目前面，读 Qwen 在题目位置的内部状态和它对氢对的判断。删去理由里的结论句，可以区分 Qwen 是被推理影响，还是照抄答案。尚未冻结，未运行。</p>
       </div>
@@ -510,9 +526,14 @@ footer .mono { word-break: break-all; }
   const pct = x => (x == null ? '—' : Math.round(x * 100) + '%');
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-  let R, M;
+  const loadJson = async path => {
+    const response = await fetch(path);
+    if (!response.ok) throw new Error(path + ": " + response.status);
+    return response.json();
+  };
+  let R, M, T;
   try {
-    [R, M] = await Promise.all([fetch('data/release.json').then(r => r.json()), fetch('data/example_molecule.json').then(r => r.json())]);
+    [R, M, T] = await Promise.all([loadJson('data/release.json'), loadJson('data/example_molecule.json'), loadJson('data/trace-analysis.json').catch(() => null)]);
   } catch (e) {
     document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="wrap"><p>结果文件没有加载出来，请刷新页面。</p></div>');
     return;
@@ -545,6 +566,16 @@ footer .mono { word-break: break-all; }
   $('#stLegend').innerHTML = legendHTML() + '<span><i class="bg-wrong" style="display:grid;place-items:center;color:#fff;font-size:9px;font-weight:700;width:14px;height:14px">M</i>全部合并</span>';
   $('#stLegend2').innerHTML = legendHTML();
 
+  if (T) {
+    const kimi = T.kimi;
+    R.runs[kimi.run] = kimi;
+    R.pending_runs = R.pending_runs.filter(id => id !== kimi.run);
+    const h1ById = new Map(kimi.H1.map(x => [x.item_id, x]));
+    for (const graph of R.constructed) {
+      const status = graph.items.map(id => h1ById.get(id)).find(Boolean);
+      if (status) graph.cells[kimi.run] = { status: status.status, all_merge: status.all_merge };
+    }
+  }
   const runs = Object.values(R.runs);
   const NAME = { 'gemini-4-carbon-api': 'gemini-4-carbon（API）', 'gemini-4-carbon-antigravity': 'gemini-4-carbon（订阅）',
     'gemini-4-hydrogen-api': 'gemini-4-hydrogen', 'deepseek-flash-api-v2': 'DeepSeek Flash', 'qwen3-8b-vllm': 'Qwen3-8B' };
@@ -874,7 +905,7 @@ footer .mono { word-break: break-all; }
         <table class="data"><thead><tr><th></th><th class="r">分行对</th><th class="r">分行错</th></tr></thead><tbody>
           <tr><td>紧凑对</td><td class="r">${p.both}</td><td class="r">${p.compact_only}</td></tr>
           <tr><td>紧凑错</td><td class="r">${p.rows_only}</td><td class="r">${p.neither}</td></tr></tbody></table>
-        <div class="row">${[CHANNEL[r.channel] || r.channel, r.batch === 1 ? '逐题' : r.batch + ' 题一批', r.mode, r.platform].filter(Boolean).map(t => `<span class="badge">${esc(t)}</span>`).join('')}</div>
+        <div class="row">${[CHANNEL[r.channel] || r.channel, r.batch === 1 ? '逐题' : r.batch + ' 题一批', r.mode, r.platform].filter(Boolean).map(t => `<span class="badge">${esc(t)}</span>`).join('')}</div>${r.review_status === 'provisional' ? `<p class="small review-flag">${esc(T.status_note)}</p>` : ''}
       </div>
       <div class="stack">
         <span class="small muted">各区组的分行减紧凑（百分点，每区组 10 个结构）</span><div class="bars">${blockBars}</div>
@@ -897,7 +928,7 @@ footer .mono { word-break: break-all; }
         return `<div class="lb-item${on ? ' open' : ''}" role="listitem" data-run="${r.run}">
           <button type="button" class="lb-head" aria-expanded="${on}" aria-controls="lbb-${r.run}">
             <span class="rank num">${String(i + 1).padStart(2, '0')}</span>
-            <span class="who"><b>${esc(r.name)}</b><span class="sub">${CHANNEL[r.channel] || r.channel}${r.arms.rows.planned < 50 ? ' · 30 个结构' : ''}</span></span>
+            <span class="who"><b>${esc(r.name)}</b><span class="sub">${CHANNEL[r.channel] || r.channel}${r.arms.rows.planned < 50 ? ' · 30 个结构' : ''}${r.review_status === 'provisional' ? ' · <span class="review-flag">复评</span>' : ''}</span></span>
             ${meter(r, 'compact')}${meter(r, 'rows')}
             <span class="delta num${d >= 40 ? ' big' : ''}">${d >= 0 ? '+' : ''}${d}</span>
             ${h1Cells(r)}
@@ -1001,7 +1032,7 @@ footer .mono { word-break: break-all; }
       const g = byId[d.g], c = g.cells[d.r], r = R.runs[d.r];
       return `<b>${esc(r.name)}</b><br>${g.items.join(' / ')} · ${SN[g.stratum]} · 图对 ${g.pair}<br>${c ? (STNAME[c.status] || c.status) + (c.all_merge ? '，全部合并成一类' : '') : '未授权或未采集'}`;
     });
-    $('#matrixNote').textContent = `每行一个配置，右侧数字为 48 张图中严格正确的张数。carbon（API）只做了 H1 且因额度中断；Claude 的 E4 一批 10 张被平台拦截，计为未交付。`;
+    $('#matrixNote').textContent = `每行一个配置，名称后的数字为严格正确的张数。Kimi 的复评范围为 8 张 H1。carbon（API）只做了 H1 且因额度中断；Claude 的 E4 一批 10 张被平台拦截，计为未交付。`;
   }
   matrix();
 
@@ -1051,6 +1082,28 @@ footer .mono { word-break: break-all; }
   $('#gateTable').innerHTML = `<table class="data"><thead><tr><th>配置</th><th>样本</th><th class="r">正确</th><th class="r">错答</th><th>原因</th></tr></thead><tbody>` +
     rest.map(s => `<tr><td>${esc((R.runs[s.run] || { name: s.run }).name)}</td><td>${s.sample === 'main' ? '主榜' : '富集'}</td><td class="r">${s.exact_structures}</td><td class="r">${s.semantic_wrong_structures}</td><td class="small">${GATE[s.gate] || s.gate}</td></tr>`).join('') + '</tbody></table>';
 
+
+  /* ---------- trace analysis ---------- */
+  function renderTraceCase(id) {
+    const c = T.cases.find(entry => entry.id === id);
+    $$('#traceControls button').forEach(b => b.setAttribute('aria-pressed', b.dataset.case === id));
+    $('#traceCase').innerHTML = `<h3>${esc(c.title)}</h3><p class="muted small">${esc(c.summary)}</p>
+      <div class="trace-compare">${c.panels.map(p => `<article class="trace-card${p.kind === 'error' ? ' is-error' : ''}">
+        <h4>${esc(p.title)}</h4><div class="trace-reading"><strong class="num">${esc(p.value)}</strong><span>${esc(p.unit)}</span></div>
+        <p>${esc(p.detail)}</p></article>`).join('')}</div><p class="trace-caption">${esc(c.caption)}</p>`;
+  }
+  if (T) {
+    $('#kimiReviewNote').textContent = T.status_note;
+    $('#kimiReviewNote').hidden = false;
+    $('#traceCoverage').innerHTML = T.coverage.map(d => `<div class="trace-source">
+      <strong class="num">${esc(d.n)}</strong><b>${esc(d.model)}</b><small>${esc(d.unit)} · ${esc(d.via)}</small></div>`).join('');
+    $('#traceControls').innerHTML = T.cases.map(c => `<button type="button" data-case="${esc(c.id)}" aria-controls="traceCase">${esc(c.label)}</button>`).join('');
+    $$('#traceControls button').forEach(b => b.addEventListener('click', () => renderTraceCase(b.dataset.case)));
+    renderTraceCase(T.cases[0].id);
+  } else {
+    $('#traceCase').textContent = '轨迹案例暂时无法加载，请刷新重试。';
+  }
+
   /* ---------- methods ---------- */
   const DEVNAME = { deepseek_pilot: 'DeepSeek 冻结前试跑', carbon_api_subset: 'carbon API 只跑子集', antigravity_post_hoc: 'carbon 订阅事后加入',
     claude_safety_block: 'Claude 一批被拦截', qwen_rerun: 'Qwen3-8B 中断后重跑', manual_batches: '手工批量不给区间', deepseek_exposure: 'DeepSeek 历史曝光' };
@@ -1070,8 +1123,8 @@ footer .mono { word-break: break-all; }
   $('#cond').innerHTML = COND.map(([k, a, b]) => `<div><b>${k}</b><span>${a}</span><span class="small muted">${b}</span></div>`).join('');
 
   /* ---------- footer & nav ---------- */
-  $('#foot').innerHTML = `<span>计划冻结于 ${esc((R.plan_frozen_utc || '').slice(0, 10))}。所有数字来自 release.json，由 build_release.py 从冻结的结果文件生成，不含逐题真值、参考分区、原始回复或说明原文。</span>
-    <span class="mono">${Object.entries(R.sources).map(([k, v]) => `${k} ${v.slice(0, 12)}`).join(' · ')}</span><span class="public-links"><a href="./data/release.json">公开结果数据 · JSON</a><a href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub 仓库</a></span>`;
+  $('#foot').innerHTML = `<span>计划冻结于 ${esc((R.plan_frozen_utc || '').slice(0, 10))}。基础结果来自冻结发布快照；Kimi 复评与推理案例来自公开补充数据。</span>
+    <span class="mono">${Object.entries(R.sources).map(([k, v]) => `${k} ${v.slice(0, 12)}`).join(' · ')}</span><span class="public-links"><a href="./data/release.json">基础结果 · JSON</a><a href="./data/trace-analysis.json">Kimi 与轨迹案例 · JSON</a><a href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub 仓库</a></span>`;
   const progress = $('.read-progress');
   function updateProgress() {
     const extent = document.documentElement.scrollHeight - window.innerHeight;

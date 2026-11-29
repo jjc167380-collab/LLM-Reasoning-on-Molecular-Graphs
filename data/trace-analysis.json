@@ -1,0 +1,268 @@
+{
+  "kimi": {
+    "run": "kimi-k3.1-pro-qoder",
+    "display": "Kimi K3.1 Pro",
+    "channel": "attachment",
+    "batch": 10,
+    "mode": "high",
+    "scope": {
+      "main_groups": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05"
+      ],
+      "H1": true,
+      "enriched_groups": []
+    },
+    "arms": {
+      "compact": {
+        "planned": 50,
+        "attempted": 50,
+        "exact": 12,
+        "rate": 0.24,
+        "wilson95": [
+          0.143,
+          0.3741
+        ],
+        "status_counts": {
+          "invalid_format": 36,
+          "exact": 12,
+          "semantic_wrong": 2
+        },
+        "format_detail": {
+          "coverage_length": 34,
+          "duplicate_item": 2
+        }
+      },
+      "rows": {
+        "planned": 50,
+        "attempted": 50,
+        "exact": 42,
+        "rate": 0.84,
+        "wilson95": [
+          0.7149,
+          0.9166
+        ],
+        "status_counts": {
+          "exact": 42,
+          "invalid_format": 5,
+          "semantic_wrong": 3
+        },
+        "format_detail": {
+          "duplicate_item": 3,
+          "coverage_length": 2
+        }
+      }
+    },
+    "paired": {
+      "n": 50,
+      "both": 11,
+      "rows_only": 31,
+      "compact_only": 1,
+      "neither": 7,
+      "rows_minus_compact": 0.6,
+      "mcnemar_p": 1.5366822481155396e-08,
+      "per_block": {
+        "B01": 0.8,
+        "B02": 0.7,
+        "B03": 0.8,
+        "B04": 0.2,
+        "B05": 0.5
+      },
+      "bootstrap95": null
+    },
+    "tiers": {
+      "compact": {
+        "H06_12": [
+          10,
+          13
+        ],
+        "H13_20": [
+          2,
+          13
+        ],
+        "H21_26": [
+          0,
+          12
+        ],
+        "H27_32": [
+          0,
+          12
+        ]
+      },
+      "rows": {
+        "H06_12": [
+          13,
+          13
+        ],
+        "H13_20": [
+          11,
+          13
+        ],
+        "H21_26": [
+          10,
+          12
+        ],
+        "H27_32": [
+          8,
+          12
+        ]
+      }
+    },
+    "H1": [
+      {
+        "item_id": "H1-01",
+        "stratum": "24H-hard",
+        "pair": "24-10",
+        "status": "exact",
+        "all_merge": false
+      },
+      {
+        "item_id": "H1-02",
+        "stratum": "20H-control",
+        "pair": "20-02",
+        "status": "semantic_wrong",
+        "all_merge": true
+      },
+      {
+        "item_id": "H1-03",
+        "stratum": "20H-hard",
+        "pair": "20-08",
+        "status": "exact",
+        "all_merge": false
+      },
+      {
+        "item_id": "H1-04",
+        "stratum": "24H-hard",
+        "pair": "24-01",
+        "status": "exact",
+        "all_merge": false
+      },
+      {
+        "item_id": "H1-05",
+        "stratum": "20H-control",
+        "pair": "20-08",
+        "status": "semantic_wrong",
+        "all_merge": false
+      },
+      {
+        "item_id": "H1-06",
+        "stratum": "24H-control",
+        "pair": "24-10",
+        "status": "semantic_wrong",
+        "all_merge": false
+      },
+      {
+        "item_id": "H1-07",
+        "stratum": "24H-control",
+        "pair": "24-01",
+        "status": "semantic_wrong",
+        "all_merge": false
+      },
+      {
+        "item_id": "H1-08",
+        "stratum": "20H-hard",
+        "pair": "20-02",
+        "status": "exact",
+        "all_merge": false
+      }
+    ],
+    "enriched_cells": {},
+    "platform": "Qoder CN",
+    "review_status": "provisional"
+  },
+  "status_note": "Kimi 成绩为已保存答卷的离线复评。逐会话工具日志尚未归档，工具状态暂按登记配置处理。重复题号按冻结规则判为格式失败。",
+  "coverage": [
+    {
+      "model": "DeepSeek Flash v2",
+      "n": 148,
+      "unit": "份逐题轨迹",
+      "via": "API 推理字段"
+    },
+    {
+      "model": "Qwen3-8B",
+      "n": 148,
+      "unit": "份逐题轨迹",
+      "via": "vLLM 推理字段"
+    },
+    {
+      "model": "Kimi K3.1 Pro",
+      "n": 11,
+      "unit": "份会话轨迹",
+      "via": "Qoder 会话推理文本"
+    }
+  ],
+  "cases": [
+    {
+      "id": "encoding",
+      "label": "多写一个零",
+      "title": "分组判断一致，编码时多写一位",
+      "summary": "分别选取两个模型的一道正式题。同题两臂都描述了相同的关键分组，但紧凑串各比严格正确的分行答案多一位。",
+      "panels": [
+        {
+          "title": "DeepSeek Flash v2 · B01-02",
+          "value": "172 / 171",
+          "unit": "位 · 实际 / 要求",
+          "detail": "轨迹估计最终应有 171 位。紧凑结果多出的一个零，足以让冻结评分器判为格式失败。",
+          "kind": "encoding"
+        },
+        {
+          "title": "Kimi K3.1 Pro · B02-08",
+          "value": "379 / 378",
+          "unit": "位 · 实际 / 要求",
+          "detail": "两臂都把两个叔丁基分别归类。紧凑臂尝试分段计数，实际输出仍多了一个零。",
+          "kind": "encoding"
+        }
+      ],
+      "caption": "仅作离线诊断：删除一位多出的零后，紧凑结果与同题严格正确的分行结果逐位一致。成绩仍按原始输出统计。"
+    },
+    {
+      "id": "symmetry",
+      "label": "合并与拆分",
+      "title": "同一对构造图，两个模型错在相反方向",
+      "summary": "对照的是同一个 24 氢图对。两家都给出了结构完整的分行答卷，差别在它们对图对称性的判断。",
+      "panels": [
+        {
+          "title": "难图 H1-01 · DeepSeek 过度合并",
+          "value": "276",
+          "unit": "对假同类",
+          "detail": "DeepSeek 从局部环境相似推到所有氢等价。Kimi 通过环及外部连接来区分顶点，这张难图答对。",
+          "kind": "error"
+        },
+        {
+          "title": "对照图 H1-06 · Kimi 过度拆分",
+          "value": "12",
+          "unit": "对等价关系漏报",
+          "detail": "Kimi 排除了它尝试的镜像，进而判为全异。DeepSeek 找到非平凡对称并答对。",
+          "kind": "error"
+        }
+      ],
+      "caption": "Kimi 在 H1 四张难图中答对 4 张，四张对照图均失分。这是当前 8 张图的描述性结果。"
+    },
+    {
+      "id": "analogy",
+      "label": "结构类比",
+      "title": "把相似的笼图认成已知分子",
+      "summary": "在 H1-02，两家都把给定的构造图当作十二面体烷，并把顶点传递性用于最终判断。",
+      "panels": [
+        {
+          "title": "DeepSeek Flash v2",
+          "value": "160",
+          "unit": "对假同类",
+          "detail": "将熟悉笼图的对称性质套用到给定图，最终把所有氢归为一类。",
+          "kind": "error"
+        },
+        {
+          "title": "Kimi K3.1 Pro",
+          "value": "160",
+          "unit": "对假同类",
+          "detail": "从环结构猜测是同一种笼图，最后也将所有氢合并。",
+          "kind": "error"
+        }
+      ],
+      "caption": "两条轨迹中的结构类比与同方向的错答相符。这个案例说明了可读文本和最终答卷之间的对应关系。"
+    }
+  ]
+}
