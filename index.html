@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>分子图上的 LLM 推理｜拓扑氢分组评测</title>
+<meta name="description" content="同一批分子图以紧凑和分行两种格式测试大语言模型。探索氢等价关系、模型成绩、难图错误与实验方法。">
+<meta name="theme-color" content="#080b15">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a single reading column (max 1120px) of numbered findings; data panels sit on white "plates"
+   like figure plates in a lab notebook; the relation bit-string is the recurring motif. */
+:root {
+  --bg: #f3f6f9;
+  --plate: #ffffff;
+  --ink: #142030;
+  --muted: #5b6878;
+  --faint: #8794a3;
+  --hair: #dde4ec;
+  --axis: #b9c3ce;
+  --accent: #3d36b8;
+  --accent-soft: #e8e7fb;
+  --s-exact: #257de0;
+  --s-wrong: #f47230;
+  --s-format: #00b894;
+  --s-trunc: #f2a600;
+  --s-none: #c9d0d8;
+  --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600;
+  --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+  --atom-c: #3b4552; --atom-o: #df3d33; --atom-h: #e9eef3; --atom-h-ring: #9aa6b3;
+  --seq-0: #eef4fc; --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
+  --font-body: "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131a; --plate: #161d26; --ink: #e5ebf2; --muted: #9ba8b7; --faint: #6f7c8b; --hair: #29333f;
+    --axis: #455161; --accent: #a49cff; --accent-soft: #2a2752;
+    --s-exact: #338ced; --s-wrong: #e76624; --s-format: #00a888; --s-trunc: #d28e05; --s-none: #46505d;
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+    --atom-c: #a9b4c1; --atom-o: #ff6a5f; --atom-h: #dfe6ee; --atom-h-ring: #6c7886;
+    --seq-0: #1a2431; --seq-1: #173a63; --seq-2: #1b64be; --seq-3: #338ced; --seq-4: #84b9f3; --seq-5: #cce3fd;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131a; --plate: #161d26; --ink: #e5ebf2; --muted: #9ba8b7; --faint: #6f7c8b; --hair: #29333f;
+  --axis: #455161; --accent: #a49cff; --accent-soft: #2a2752;
+  --s-exact: #338ced; --s-wrong: #e76624; --s-format: #00a888; --s-trunc: #d28e05; --s-none: #46505d;
+  --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+  --atom-c: #a9b4c1; --atom-o: #ff6a5f; --atom-h: #dfe6ee; --atom-h-ring: #6c7886;
+  --seq-0: #1a2431; --seq-1: #173a63; --seq-2: #1b64be; --seq-3: #338ced; --seq-4: #84b9f3; --seq-5: #cce3fd;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.65; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--plate); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: clamp(28px, 4.6vw, 44px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(21px, 2.8vw, 28px); font-weight: 700; }
+h3 { font-size: 16px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+.mono { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: color-mix(in srgb, var(--plate) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
+.topbar .wrap { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+.brand { font-family: var(--font-display); font-weight: 700; white-space: nowrap; }
+.nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--muted); text-decoration: none; font-size: 13px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.nav a:hover, .nav a.on { color: var(--ink); background: var(--accent-soft); }
+
+/* hero */
+.hero { padding-block: 48px 28px; display: grid; gap: 22px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 17px; color: var(--muted); max-width: 64ch; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--plate); border: 1px solid var(--hair); border-radius: 10px; padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.tile .big { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; }
+.tile .lab { font-size: 13px; color: var(--muted); }
+
+section { padding-block: 40px; border-top: 1px solid var(--hair); }
+.sec-head { display: grid; gap: 8px; margin-bottom: 20px; }
+.sec-head .k { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.06em; }
+.plate { background: var(--plate); border: 1px solid var(--hair); border-radius: 12px; padding: 18px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* buttons, chips */
+.seg { display: inline-flex; border: 1px solid var(--hair); border-radius: 999px; padding: 2px; background: var(--bg); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--plate); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--hair); background: var(--plate); color: var(--ink); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.chip .sw { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.chip[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.badge { display: inline-block; font-size: 12px; border: 1px solid var(--hair); border-radius: 999px; padding: 1px 9px; color: var(--muted); white-space: nowrap; }
+
+/* molecule */
+.mol-box { position: relative; aspect-ratio: 4 / 3; max-width: 100%; border-radius: 10px; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent-soft) 70%, var(--plate)), var(--plate) 70%); overflow: hidden; touch-action: none; cursor: grab; }
+.mol-box:active { cursor: grabbing; }
+.mol-box canvas { width: 100%; height: 100%; display: block; }
+.mol-hint { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.mol-tools { position: absolute; right: 10px; top: 10px; display: flex; gap: 6px; }
+.iconbtn { border: 1px solid var(--hair); background: var(--plate); color: var(--muted); border-radius: 8px; font: inherit; font-size: 12px; padding: 4px 9px; cursor: pointer; }
+.classes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.bits { font-family: var(--font-mono); font-size: 13px; line-height: 1.9; word-break: break-all; letter-spacing: 0.04em; }
+.bits span { padding: 1px 0; border-radius: 2px; cursor: default; }
+.bits span.one { color: var(--ink); font-weight: 600; }
+.bits span.zero { color: var(--faint); }
+.bits span.rel { background: var(--accent-soft); color: var(--accent); }
+.bits span.rel.one { background: var(--accent); color: var(--plate); }
+.rows-table { font-family: var(--font-mono); font-size: 12.5px; border-collapse: collapse; width: 100%; }
+.rows-table td { padding: 1px 6px; white-space: nowrap; }
+.rows-table td:first-child { color: var(--muted); width: 1%; }
+.rows-table tr.sel td { background: var(--accent-soft); }
+.rows-table tr.sel td:first-child { color: var(--accent); font-weight: 600; }
+.scroll-x { overflow-x: auto; }
+.formats-note { font-size: 13px; color: var(--muted); }
+
+/* charts */
+svg text { fill: var(--muted); font-family: var(--font-body); font-size: 12px; }
+svg .ink { fill: var(--ink); }
+.gridl { stroke: var(--hair); stroke-width: 1; }
+.axisl { stroke: var(--axis); stroke-width: 1; }
+.slope-line { stroke: var(--axis); stroke-width: 2; fill: none; }
+.slope-g { cursor: pointer; }
+.slope-g:hover .slope-line, .slope-g.on .slope-line { stroke: var(--accent); stroke-width: 3; }
+.slope-g .dot { fill: var(--plate); stroke: var(--axis); stroke-width: 2; }
+.slope-g:hover .dot, .slope-g.on .dot { stroke: var(--accent); fill: var(--accent); }
+.slope-g.on text, .slope-g:hover text { fill: var(--ink); font-weight: 600; }
+.hit { fill: transparent; stroke: transparent; stroke-width: 14; }
+.st-exact { fill: var(--s-exact); } .st-wrong { fill: var(--s-wrong); } .st-format { fill: var(--s-format); }
+.st-trunc { fill: var(--s-trunc); } .st-none { fill: var(--s-none); }
+.bg-exact { background: var(--s-exact); } .bg-wrong { background: var(--s-wrong); } .bg-format { background: var(--s-format); }
+.bg-trunc { background: var(--s-trunc); } .bg-none { background: var(--s-none); }
+.detail { display: grid; gap: 14px; }
+.kv { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kv div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.kv b { display: block; font-family: var(--font-display); font-size: 20px; }
+.kv span { font-size: 12px; color: var(--muted); }
+table.data { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.data th, table.data td { padding: 6px 8px; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+table.data th { color: var(--muted); font-weight: 500; font-size: 12px; }
+table.data td.r, table.data th.r { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* heatmap & matrix */
+.heat { display: grid; gap: 3px; font-size: 12.5px; }
+.heat .cell { border-radius: 6px; padding: 8px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.heat .rh { padding: 8px 6px 8px 0; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heat .ch { color: var(--muted); text-align: center; font-size: 12px; padding-bottom: 2px; }
+.matrix { display: grid; gap: 2px; align-items: center; min-width: 760px; }
+.matrix .m { aspect-ratio: 1; border-radius: 3px; position: relative; font-size: 10px; font-weight: 700; color: #fff; display: grid; place-items: center; cursor: default; }
+.matrix .m.h1::after { content: ""; position: absolute; inset: -2px; border: 1.5px solid var(--ink); border-radius: 4px; opacity: 0.55; }
+.matrix .m.empty { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
+.matrix .lab { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+.matrix .grp { font-size: 11.5px; color: var(--muted); text-align: center; border-bottom: 1px solid var(--hair); padding-bottom: 2px; }
+
+.bars { display: grid; gap: 6px; }
+.bar-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: 13px; }
+.bar-row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stackbar { display: flex; gap: 2px; height: 16px; }
+.stackbar div { height: 100%; }
+.stackbar div:first-child { border-radius: 4px 0 0 4px; }
+.stackbar div:last-child { border-radius: 0 4px 4px 0; }
+.stackbar div:only-child { border-radius: 4px; }
+
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--plate); font-size: 12.5px; line-height: 1.5; padding: 7px 10px; border-radius: 8px; max-width: 280px; opacity: 0; transition: opacity .1s; }
+.tip.on { opacity: 1; }
+.dev { display: grid; gap: 10px; }
+.dev div { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; padding-block: 10px; border-bottom: 1px solid var(--hair); font-size: 14px; }
+.dev div b { font-weight: 600; font-size: 13px; }
+.cond { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.cond div { background: var(--plate); border: 1px solid var(--hair); border-radius: 10px; padding: 10px; font-size: 13px; display: grid; gap: 4px; align-content: start; }
+.cond b { font-family: var(--font-mono); color: var(--accent); }
+footer { padding-block: 32px 48px; border-top: 1px solid var(--hair); color: var(--muted); font-size: 12.5px; }
+footer .mono { word-break: break-all; }
+
+/* ---------- hero band: deliberately dark in both themes ---------- */
+.hero-band {
+  --hb-ink: #eef1ff; --hb-muted: #aab2dc; --hb-line: rgba(170, 180, 235, 0.16); --hb-glass: rgba(255, 255, 255, 0.06);
+  color: var(--hb-ink);
+  background:
+    radial-gradient(900px 420px at 78% 30%, rgba(98, 84, 255, 0.35), transparent 60%),
+    radial-gradient(700px 380px at 10% 110%, rgba(25, 211, 168, 0.18), transparent 60%),
+    linear-gradient(transparent 0 calc(100% - 1px), var(--hb-line) 0) 0 0 / 100% 32px,
+    linear-gradient(90deg, transparent 0 calc(100% - 1px), var(--hb-line) 0) 0 0 / 32px 100%,
+    #0a0e22;
+  border-bottom: 1px solid #1d2350;
+}
+.hero { padding-block: 56px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 40px; align-items: center; }
+.hero .eyebrow { color: var(--hb-muted); }
+.hero h1 { color: var(--hb-ink); font-size: clamp(30px, 4.4vw, 50px); }
+.hero h1 .hl { background: linear-gradient(90deg, #8f84ff, #19d3a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero .lede { color: var(--hb-muted); margin-top: 16px; }
+.hero-text { display: grid; gap: 4px; }
+.hero-fig { margin: 0; display: grid; gap: 8px; }
+.hero-fig canvas { width: 100%; aspect-ratio: 1.15; display: block; }
+.hero-fig figcaption { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 13px; color: var(--hb-muted); min-height: 28px; }
+.ghost { border: 1px solid var(--hb-line); background: var(--hb-glass); color: var(--hb-ink); border-radius: 999px; font: inherit; font-size: 12.5px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+.ghost:hover { background: rgba(255, 255, 255, 0.12); }
+.hero .tiles { grid-column: 1 / -1; }
+.hero .tile { background: var(--hb-glass); border-color: var(--hb-line); backdrop-filter: blur(6px); }
+.hero .tile .big { color: var(--hb-ink); }
+.hero .tile .lab { color: var(--hb-muted); }
+
+/* ---------- section heads ---------- */
+.sec-head .k { display: inline-flex; align-items: center; gap: 10px; }
+.sec-head .k::after { content: ""; width: 48px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+
+/* ---------- leaderboard ---------- */
+.lb-controls { margin-bottom: 12px; gap: 10px; }
+.ghost-l { border: 1px solid var(--hair); background: var(--plate); color: var(--muted); border-radius: 999px; font: inherit; font-size: 12.5px; padding: 4px 12px; cursor: pointer; margin-left: auto; }
+.lb { display: grid; gap: 8px; }
+.lb-cols, .lb-head { display: grid; grid-template-columns: 40px minmax(150px, 1.4fr) minmax(90px, 1fr) minmax(90px, 1fr) 56px 112px 60px 18px; gap: 14px; align-items: center; }
+.lb-cols { padding: 0 18px; font-size: 12px; color: var(--muted); }
+.lb-cols .r, .lb-head .delta, .lb-head .hard { text-align: right; }
+.lb-item { background: var(--plate); border: 1px solid var(--hair); border-radius: 12px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.lb-item:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--hair)); }
+.lb-item.open { border-color: var(--accent); box-shadow: 0 8px 30px -12px color-mix(in srgb, var(--accent) 45%, transparent); }
+.lb-head { width: 100%; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; padding: 14px 18px; cursor: pointer; }
+.lb-head .rank { font-family: var(--font-mono); font-size: 18px; color: var(--faint); }
+.lb-item:nth-child(-n+4) .rank { color: var(--accent); font-weight: 600; }   /* children 2–4 = ranks 1–3 (child 1 is the column header) */
+.lb-detail .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lb-head .who { display: grid; min-width: 0; }
+.lb-head .who b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-head .sub { font-size: 12px; color: var(--muted); }
+.meter { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
+.meter .track { height: 8px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+.meter .track i { display: block; height: 100%; border-radius: 999px; }
+.meter.compact .track i { background: var(--seq-2); }
+.meter.rows .track i { background: linear-gradient(90deg, var(--seq-3), var(--accent)); }
+.meter .v { font-size: 13px; text-align: right; }
+.lb-head .delta { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.lb-head .delta.big { color: var(--accent); }
+.lb-head .hard { font-family: var(--font-display); font-weight: 700; }
+.lb-head .hard small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.h1s { display: grid; grid-template-columns: repeat(8, 11px); gap: 2px; }
+.h1s i { aspect-ratio: 1; border-radius: 3px; font-style: normal; font-size: 8px; font-weight: 700; color: #fff; display: grid; place-items: center; }
+.h1s.big { grid-template-columns: repeat(8, 26px); gap: 4px; }
+.h1s.big i { font-size: 11px; border-radius: 4px; }
+.chev { width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .25s; justify-self: center; margin-top: -4px; }
+.lb-item.open .chev { transform: rotate(225deg); margin-top: 4px; border-color: var(--accent); }
+.lb-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.lb-item.open .lb-body { grid-template-rows: 1fr; }
+.lb-inner { overflow: hidden; min-height: 0; }
+.lb-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; padding: 4px 18px 20px; border-top: 1px dashed var(--hair); padding-top: 16px; margin: 0 0 0; }
+.heat.mini .cell { padding: 5px 2px; font-size: 12px; border-radius: 5px; }
+.heat.mini .ch { font-size: 11px; }
+.heat.mini .rh { padding: 5px 4px 5px 0; }
+
+@media (max-width: 980px) {
+  .lb-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lb-detail > :last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 36px 28px; }
+  .lb-cols { display: none; }
+  .lb-head { grid-template-columns: 32px minmax(0, 1fr) auto 14px; grid-template-areas: "rank who delta chev" "c c c c" "r r r r" "h1 h1 hard hard"; gap: 8px 12px; }
+  .lb-head .rank { grid-area: rank; } .lb-head .who { grid-area: who; } .lb-head .delta { grid-area: delta; } .lb-head .chev { grid-area: chev; }
+  .lb-head .meter.compact { grid-area: c; } .lb-head .meter.rows { grid-area: r; }
+  .lb-head .h1s { grid-area: h1; } .lb-head .hard { grid-area: hard; }
+  .lb-head .meter::before { font-size: 12px; color: var(--muted); }
+  .lb-head .meter { grid-template-columns: 34px minmax(0, 1fr) 40px; }
+  .lb-head .meter.compact::before { content: "紧凑"; } .lb-head .meter.rows::before { content: "分行"; }
+  .lb-detail { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .lb-body, .chev { transition: none; } }
+@media (max-width: 860px) {
+  .grid2 { grid-template-columns: minmax(0, 1fr); }
+  .cond { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .classes { grid-template-columns: minmax(0, 1fr); }
+  .bar-row { grid-template-columns: 96px minmax(0, 1fr) 46px; }
+  .dev div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .cond { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到结果正文</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="拓扑氢分组评测，回到页首"><span class="brand-mark" aria-hidden="true">H</span>拓扑氢分组评测</a>
+    <nav class="nav" aria-label="章节">
+      <a href="#task">题目</a><a href="#leaderboard">排行榜</a><a href="#gap">差距</a>
+      <a href="#hard-graphs">难图</a><a href="#failures">失败</a><a href="#exp2">表征</a>
+      <a href="#methods">方法与局限</a><a href="#next">下一步</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub ↗</a>
+  </div>
+  <span class="read-progress" aria-hidden="true"></span>
+</header>
+
+<main id="main">
+  <div class="hero-band" id="top">
+    <div class="wrap hero">
+      <div class="hero-text">
+        <div class="eyebrow">LLM Reasoning on Molecular Graphs</div>
+        <h1>同一道分子图题，<br><span class="hl">换种写法</span>差多少？</h1>
+        <p class="lede">8 个模型配置、50 个天然分子、两种答案写法。把氢对关系压成一串，或按氢原子逐行写出，再用 48 张构造图检验模型如何判断对称性。</p>
+        <div class="hero-actions"><a class="primary" href="#leaderboard">查看模型结果 ↓</a><a class="secondary" href="#task">交互分子示例</a></div>
+      </div>
+      <figure class="hero-fig">
+        <div class="figure-heading"><span>氢对关系编码</span><span>布洛芬 · 153 对</span></div>
+        <canvas id="heroCanvas" role="img" aria-label="布洛芬 18 个氢的 153 个氢对关系，在分行写法和紧凑写法之间变形"></canvas>
+        <figcaption><span id="heroCap"></span><button type="button" class="ghost" id="heroToggle">切换写法</button></figcaption>
+      </figure>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </div>
+
+  <section id="task">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">01 · 题目</span>
+        <h2>哪些氢在拓扑上等价</h2>
+        <p class="muted">以布洛芬为例（不是评测题目）。18 个氢分成 8 类：同一类的氢在分子图里可以互换。点一个氢或右边的类别，看它的同类和它在两种写法里对应的位置。拖动可旋转，结构是 RDKit 生成的三维构象。</p>
+      </div>
+      <div class="grid2">
+        <div class="plate stack">
+          <div class="mol-box" id="molBox">
+            <canvas id="mol" aria-label="布洛芬三维结构，可拖动旋转" role="img"></canvas>
+            <div class="mol-tools">
+              <button class="iconbtn" id="spinBtn" type="button">暂停旋转</button>
+              <button class="iconbtn" id="resetBtn" type="button">复位</button>
+            </div>
+            <div class="mol-hint" id="molHint">拖动旋转 · 点击氢原子</div>
+          </div>
+          <div class="classes" id="classChips"></div>
+        </div>
+        <div class="plate stack">
+          <div class="row" style="justify-content: space-between">
+            <h3 id="fmtTitle">两种答案写法</h3>
+            <div class="seg" role="group" aria-label="答案写法">
+              <button type="button" data-fmt="compact" aria-pressed="true">紧凑写法</button>
+              <button type="button" data-fmt="rows" aria-pressed="false">分行写法</button>
+            </div>
+          </div>
+          <p class="formats-note" id="fmtNote"></p>
+          <div id="fmtCompact" class="bits"></div>
+          <div id="fmtRows" class="scroll-x" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaderboard">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">02 · 排行榜</span>
+        <h2>谁答得最好</h2>
+        <p class="muted">主榜 50 个天然分子两种写法的严格正确率，加上 8 张难题 H1 和 48 张难图的结果。点一行展开详情。</p>
+      </div>
+      <div class="row lb-controls">
+        <span class="small muted">排序</span>
+        <div class="seg" role="group" aria-label="排序">
+          <button type="button" data-sort="rows" aria-pressed="true">分行</button>
+          <button type="button" data-sort="compact" aria-pressed="false">紧凑</button>
+          <button type="button" data-sort="delta" aria-pressed="false">差值</button>
+          <button type="button" data-sort="hard" aria-pressed="false">难图</button>
+        </div>
+        <button type="button" class="ghost-l" id="lbAll">全部展开</button>
+      </div>
+      <div class="lb" id="lb" role="list"></div>
+    </div>
+  </section>
+
+  <section id="gap">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">03 · 写法差距</span>
+        <h2>分行在每个配置上都更好，氢越多差得越远</h2>
+        <p class="muted">左图每条线是一个配置，从紧凑写法连到分行写法，点一条线跳到它的排行榜详情。右图按氢数把 50 个结构分成四层，格子里是严格正确数／该层结构数。</p>
+      </div>
+      <div class="grid2">
+        <div class="plate"><div id="slope"></div></div>
+        <div class="plate stack">
+          <div class="row" style="justify-content: space-between">
+            <div class="seg" role="group" aria-label="写法">
+              <button type="button" data-heat="compact" aria-pressed="true">紧凑写法</button>
+              <button type="button" data-heat="rows" aria-pressed="false">分行写法</button>
+            </div>
+            <span class="small muted">carbon（API）只有 30 个结构</span>
+          </div>
+          <div class="scroll-x"><div class="heat" id="heat"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hard-graphs">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">04 · 难图</span>
+        <h2>自洽地全部合并</h2>
+        <p class="muted">48 张构造的三正则碳图，每个碳上一个氢。难图里每个氢都各成一类，但一跳、两跳的局部邻域完全相同；对照图保留层间交换，确实有等价的氢。常见错误是把整张图的氢并成一类，答案内部自洽，却是错的（格子里标 M）。外框标出 8 张难题 H1。</p>
+      </div>
+      <div class="plate stack">
+        <div class="legend" id="stLegend"></div>
+        <div class="scroll-x"><div class="matrix" id="matrix"></div></div>
+        <p class="small muted" id="matrixNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="failures">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">05 · 失败</span>
+        <h2>错在哪里</h2>
+        <p class="muted">每个配置在主榜每种写法下的 50 份作答（carbon API 为 30 份）按结果分类。紧凑写法的失败大多是格式：关系串长度不对、被截断。语义错误很少。</p>
+      </div>
+      <div class="plate stack">
+        <div class="row" style="justify-content: space-between">
+          <div class="seg" role="group" aria-label="写法">
+            <button type="button" data-fail="compact" aria-pressed="true">紧凑写法</button>
+            <button type="button" data-fail="rows" aria-pressed="false">分行写法</button>
+          </div>
+          <div class="legend" id="stLegend2"></div>
+        </div>
+        <div class="bars" id="failBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="exp2">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">06 · 推理文本表征</span>
+        <h2>说明文字已经写出了答案</h2>
+        <p class="muted">实验二用每份作答附带的一句中文说明，预测这份作答对不对。比较结构特征 G、文字特征 T 和 Qwen3-8B 读这段说明的内部向量 E（第 32 层），都用留题交叉验证的 AUROC。只有两组样本的对错数量够做分析。</p>
+      </div>
+      <div class="grid2">
+        <div class="plate stack" id="exp2Charts"></div>
+        <div class="plate stack">
+          <h3>为什么 E 没有增量</h3>
+          <p class="small">错答的说明几乎都直接写着「所有 H 等价」一类结论，所以只看文字（T）就能分出对错，加入向量没有空间再提高。只反映用词的第 0 层单独也能达到同样的分数，说明分开对错靠的是字面信息。</p>
+          <div id="layerTable" class="scroll-x"></div>
+          <h3 style="margin-top:6px">其余样本为什么不分析</h3>
+          <div id="gateTable" class="scroll-x"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="methods">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">07 · 方法与局限</span>
+        <h2>怎么采集，哪里不完美</h2>
+        <p class="muted">题目、题面、判分规则在采集前冻结。每道计划题只请求一次，失败、截断、拦截都留在分母里。订阅模型按 10 题一个对话手工采集，API 模型逐题自动采集。</p>
+      </div>
+      <div class="grid2">
+        <div class="plate"><div class="dev" id="devs"></div></div>
+        <div class="plate stack">
+          <h3>carbon 的两个渠道</h3>
+          <p class="small muted">同一个模型，API 逐题对比订阅附件 10 题一批，B01–B03 共 30 个结构。</p>
+          <div id="bridge" class="scroll-x"></div>
+          <h3 style="margin-top:6px">配置</h3>
+          <div id="runTable" class="scroll-x"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">08 · 下一步</span>
+        <h2>把强模型的理由交给 Qwen3-8B</h2>
+        <p class="muted">协议初稿：在 37 张同时有正确和错误理由的难图上，把理由放在题目前面，读 Qwen 在题目位置的内部状态和它对氢对的判断。删去理由里的结论句，可以区分 Qwen 是被推理影响，还是照抄答案。尚未冻结，未运行。</p>
+      </div>
+      <div class="cond" id="cond"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap stack" id="foot"></div>
+</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(async function () {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const pct = x => (x == null ? '—' : Math.round(x * 100) + '%');
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  let R, M;
+  try {
+    [R, M] = await Promise.all([fetch('data/release.json').then(r => r.json()), fetch('data/example_molecule.json').then(r => r.json())]);
+  } catch (e) {
+    document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="wrap"><p>结果文件没有加载出来，请刷新页面。</p></div>');
+    return;
+  }
+
+  /* ---------- shared ---------- */
+  const tip = $('#tip');
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.classList.add('on');
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + w > innerWidth - 8) left = x - w - 14;
+    if (top + h > innerHeight - 8) top = y - h - 14;
+    tip.style.left = Math.max(8, left) + 'px'; tip.style.top = Math.max(8, top) + 'px';
+  }
+  const hideTip = () => tip.classList.remove('on');
+  function bindTip(el, fn) {
+    el.addEventListener('pointermove', e => { const h = fn(e); if (h) showTip(h, e.clientX, e.clientY); else hideTip(); });
+    el.addEventListener('pointerleave', hideTip);
+  }
+
+  const CAT = [['exact', '严格正确'], ['wrong', '语义错误'], ['format', '格式失败'], ['trunc', '截断'], ['none', '未交付或未尝试']];
+  const CATNAME = Object.fromEntries(CAT);
+  const STNAME = { exact: '严格正确', semantic_wrong: '语义错误', incomplete_relations: '关系不完整', invalid_format: '格式失败',
+    truncated: '截断', transport_error: '传输失败', unattempted: '未尝试', tool_used: '用了工具', tool_status_unknown: '工具状态未知', channel_mismatch: '渠道不符' };
+  const FMTNAME = { coverage_length: '关系长度不符', contract_abort: '越界提前终止', schema: '格式不合规', invalid_json: 'JSON 无效', missing: '缺记录', duplicate_item: '题号重复', arm_mismatch: '写法不符' };
+  const catOf = s => s === 'exact' ? 'exact' : (s === 'semantic_wrong' || s === 'incomplete_relations') ? 'wrong'
+    : s === 'invalid_format' ? 'format' : s === 'truncated' ? 'trunc' : 'none';
+  const legendHTML = () => CAT.map(([k, n]) => `<span><i class="bg-${k}"></i>${n}</span>`).join('');
+  $('#stLegend').innerHTML = legendHTML() + '<span><i class="bg-wrong" style="display:grid;place-items:center;color:#fff;font-size:9px;font-weight:700;width:14px;height:14px">M</i>全部合并</span>';
+  $('#stLegend2').innerHTML = legendHTML();
+
+  const runs = Object.values(R.runs);
+  const NAME = { 'gemini-4-carbon-api': 'gemini-4-carbon（API）', 'gemini-4-carbon-antigravity': 'gemini-4-carbon（订阅）',
+    'gemini-4-hydrogen-api': 'gemini-4-hydrogen', 'deepseek-flash-api-v2': 'DeepSeek Flash', 'qwen3-8b-vllm': 'Qwen3-8B' };
+  runs.forEach(r => { r.name = NAME[r.run] || r.display; });
+  const rate = (r, arm) => r.arms[arm].exact / r.arms[arm].planned;
+  runs.sort((a, b) => rate(b, 'rows') - rate(a, 'rows') || rate(b, 'compact') - rate(a, 'compact'));
+  const CHANNEL = { local_agent: 'Codex 本地读取', attachment: '订阅附件', api: 'API 逐题', plain_text: '纯文本' };
+
+  /* ---------- hero ---------- */
+  const comparable = runs.filter(r => r.arms.rows.exact + r.arms.compact.exact > 0);
+  const diffs = comparable.map(r => r.paired.rows_minus_compact * 100);
+  const h1Full = runs.filter(r => r.H1.length && r.H1.every(x => x.status === 'exact'));
+  const h1Merge = runs.filter(r => r.H1.length && r.H1.every(x => x.all_merge));
+  const ds = R.exp2.samples.find(s => s.run === 'deepseek-flash-api-v2' && s.sample === 'enriched' && s.gate === 'ok');
+  const inc = ds ? ds.increments['G+T+E - G+T'] : null, ci = ds && ds.bootstrap95 ? ds.bootstrap95['G+T+E - G+T'] : null;
+  const sgn = x => (x >= 0 ? '+' : '−') + Math.abs(x);
+  $('#tiles').innerHTML = `
+    <div class="tile"><span class="big num">+${Math.round(Math.min(...diffs))} 至 +${Math.round(Math.max(...diffs))}</span>
+      <span class="lab">分行减紧凑的百分点，${comparable.length} 个有正确作答的配置，没有一个反过来</span></div>
+    <div class="tile"><span class="big num">${h1Full.length} 全对 · ${h1Merge.length} 全并</span>
+      <span class="lab">8 张难题 H1：${h1Full.map(r => r.name).join('、')} 全对；${h1Merge.map(r => r.name).join('、')} 每张都把氢并成一类</span></div>
+    <div class="tile"><span class="big num">${inc == null ? '—' : sgn(inc.toFixed(3))}</span>
+      <span class="lab">实验二加入 Qwen 表征后的 AUROC 增量（DeepSeek 富集面板${ci ? `，95% 区间 ${sgn(ci[0].toFixed(3))} 至 ${sgn(ci[1].toFixed(3))}` : ''}）</span></div>`;
+
+  /* ---------- molecule ---------- */
+  const CLS_COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8'];
+  const inv = M.inventory, invIndex = Object.fromEntries(inv.map((h, i) => [h, i]));
+  const hAtoms = M.atoms.filter(a => a.el === 'H');
+  const clsOf = Object.fromEntries(hAtoms.map(a => [a.label, a.cls]));
+  let selCls = null, selH = null;
+
+  $('#classChips').innerHTML = M.classes.map(c => `<button type="button" class="chip" data-cls="${c.cls}" aria-pressed="false">
+      <span class="sw" style="background:var(${CLS_COLORS[c.cls]})"></span><span>${esc(c.description)}</span><span class="n">${c.protons}H</span></button>`).join('');
+  $$('#classChips .chip').forEach(b => b.addEventListener('click', () => {
+    const c = +b.dataset.cls; selH = null; selCls = selCls === c ? null : c; refreshSel();
+  }));
+
+  const canvas = $('#mol'), ctx = canvas.getContext('2d'), box = $('#molBox');
+  let Rm = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const mul = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const rotY = t => [[Math.cos(t), 0, Math.sin(t)], [0, 1, 0], [-Math.sin(t), 0, Math.cos(t)]];
+  const rotX = t => [[1, 0, 0], [0, Math.cos(t), -Math.sin(t)], [0, Math.sin(t), Math.cos(t)]];
+  const R0 = mul(rotX(-0.5), rotY(0.12)); Rm = R0;   // long axis of the molecule lies along x
+  const maxR = Math.max(...M.atoms.map(a => Math.hypot(...a.xyz))) + 0.8;
+  const RAD = { C: 0.42, O: 0.40, H: 0.27 };
+  let W = 0, H = 0, dpr = 1, proj = [];
+  function resize() {
+    const r = box.getBoundingClientRect(); dpr = window.devicePixelRatio || 1;
+    W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; draw();
+  }
+  function project() {
+    const s = Math.min(W / (2 * maxR), H / (2 * maxR) * 1.35), cx = W / 2, cy = H / 2, cam = maxR * 3.2;
+    proj = M.atoms.map(a => {
+      const [x, y, z] = [0, 1, 2].map(i => Rm[i][0] * a.xyz[0] + Rm[i][1] * a.xyz[1] + Rm[i][2] * a.xyz[2]);
+      const f = cam / (cam - z);
+      return { a, x: cx + x * s * f, y: cy - y * s * f, z, r: RAD[a.el] * s * f };
+    });
+  }
+  function atomColor(a) {
+    if (a.el === 'H') return css(CLS_COLORS[a.cls]);
+    return css(a.el === 'O' ? '--atom-o' : '--atom-c');
+  }
+  function active(a) {
+    if (selCls == null) return true;
+    if (a.el === 'H') return a.cls === selCls;
+    return M.atoms.some(h => h.el === 'H' && h.parent === a.i && h.cls === selCls);
+  }
+  function draw() {
+    if (!W) return;
+    project();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const items = [];
+    M.bonds.forEach(([i, j, o]) => items.push({ t: 'b', i, j, o, z: (proj[i].z + proj[j].z) / 2 - 0.01 }));
+    proj.forEach((p, i) => items.push({ t: 'a', i, z: p.z }));
+    items.sort((u, v) => u.z - v.z);
+    const ink = css('--axis'), plate = css('--plate'), ring = css('--atom-h-ring');
+    for (const it of items) {
+      if (it.t === 'b') {
+        const p = proj[it.i], q = proj[it.j];
+        const on = active(p.a) && active(q.a);
+        ctx.globalAlpha = on ? 1 : 0.18;
+        const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+        const w = Math.max(2, (p.r + q.r) * 0.16);
+        const offs = it.o === 2 ? [-w * 0.9, w * 0.9] : [0];
+        ctx.lineCap = 'round';
+        for (const k of offs) {
+          for (const [a, b, at] of [[p, { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, p.a], [{ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, q, q.a]]) {
+            ctx.strokeStyle = at.el === 'H' ? ring : atomColor(at);
+            ctx.lineWidth = it.o === 2 ? w * 0.75 : w;
+            ctx.beginPath(); ctx.moveTo(a.x + nx * k, a.y + ny * k); ctx.lineTo(b.x + nx * k, b.y + ny * k); ctx.stroke();
+          }
+        }
+        if (it.o === 1.5) {   // aromatic: dashed inner line
+          ctx.setLineDash([3, 3]); ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1, w * 0.4);
+          ctx.beginPath(); ctx.moveTo(p.x + nx * w * 1.4, p.y + ny * w * 1.4); ctx.lineTo(q.x + nx * w * 1.4, q.y + ny * w * 1.4); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      } else {
+        const p = proj[it.i], a = p.a, on = active(a);
+        const hot = a.el === 'H' && ((selH && a.label === selH) || (selCls != null && a.cls === selCls));
+        ctx.globalAlpha = on ? 1 : 0.18;
+        const r = p.r * (hot ? 1.25 : 1), col = atomColor(a);
+        const g = ctx.createRadialGradient(p.x - r * 0.35, p.y - r * 0.4, r * 0.1, p.x, p.y, r);
+        g.addColorStop(0, 'rgba(255,255,255,0.85)'); g.addColorStop(0.25, col); g.addColorStop(1, col);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = hot ? 2.5 : 1; ctx.strokeStyle = hot ? css('--ink') : 'rgba(0,0,0,0.25)'; ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    // labels for the selected class (or the selected H)
+    const labelled = proj.filter(p => p.a.el === 'H' && ((selH && p.a.label === selH) || (selCls != null && p.a.cls === selCls)));
+    ctx.font = '600 11px ' + css('--font-mono');
+    for (const p of labelled) {
+      const t = p.a.label, w = ctx.measureText(t).width + 10;
+      const x = p.x + p.r + 4, y = p.y - p.r - 4;
+      ctx.fillStyle = plate; ctx.globalAlpha = 0.92; ctx.fillRect(x, y - 14, w, 18); ctx.globalAlpha = 1;
+      ctx.fillStyle = css('--ink'); ctx.fillText(t, x + 5, y);
+    }
+  }
+  let spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches, last = 0, drag = null;
+  const spinBtn = $('#spinBtn');
+  const setSpin = v => { spinning = v; spinBtn.textContent = v ? '暂停旋转' : '自动旋转'; };
+  setSpin(spinning);
+  function tick(t) {
+    if (spinning && !drag && last) Rm = mul(rotX((t - last) * 0.0004), Rm);   // tumble about the long axis
+    last = t; if (spinning) draw(); requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  spinBtn.addEventListener('click', () => setSpin(!spinning));
+  $('#resetBtn').addEventListener('click', () => { Rm = R0; selCls = null; selH = null; refreshSel(); });
+  box.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', e => {
+    if (drag) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy);
+      Rm = mul(rotX(dy * 0.01), mul(rotY(dx * 0.01), Rm)); drag.x = e.clientX; drag.y = e.clientY; draw();
+      return;
+    }
+    const p = pick(e);
+    if (p && p.a.el === 'H') {
+      const c = M.classes[p.a.cls];
+      showTip(`<b>${p.a.label}</b> · ${esc(c.description)}<br>同类 ${c.protons} 个氢`, e.clientX, e.clientY);
+    } else hideTip();
+  });
+  box.addEventListener('pointerup', e => {
+    if (drag && drag.moved < 6) {
+      const p = pick(e);
+      if (p) {
+        if (p.a.el === 'H') { selH = selH === p.a.label ? null : p.a.label; selCls = selH ? p.a.cls : null; }
+        else { const h = M.atoms.find(x => x.el === 'H' && x.parent === p.a.i); selH = null; selCls = h ? (selCls === h.cls ? null : h.cls) : null; }
+      } else { selH = null; selCls = null; }
+      refreshSel();
+      if (spinning) setSpin(false);
+    }
+    drag = null;
+  });
+  box.addEventListener('pointerleave', hideTip);
+  function pick(e) {
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bd = 1e9;
+    for (const p of proj) { const d = Math.hypot(p.x - x, p.y - y); if (d < p.r + 5 && (d < bd || (best && p.z > best.z && d < p.r))) { best = p; bd = d; } }
+    return best;
+  }
+  new ResizeObserver(resize).observe(box);
+
+  /* formats */
+  let fmt = 'compact';
+  const pairs = []; for (let i = 0; i < inv.length; i++) for (let j = i + 1; j < inv.length; j++) pairs.push([i, j]);
+  function renderFormats() {
+    const si = selH ? invIndex[selH] : null;
+    const selMembers = selCls != null ? new Set(M.classes[selCls].members.map(h => invIndex[h])) : null;
+    const relTo = (i, j) => si != null ? (i === si || j === si) : selMembers ? (selMembers.has(i) && selMembers.has(j)) : false;
+    $('#fmtCompact').innerHTML = M.compact.split('').map((b, k) => {
+      const [i, j] = pairs[k];
+      return `<span class="${b === '1' ? 'one' : 'zero'}${relTo(i, j) ? ' rel' : ''}" data-k="${k}">${b}</span>`;
+    }).join('');
+    $('#fmtRows').innerHTML = '<table class="rows-table"><tbody>' + M.rows.map((row, i) => {
+      const cells = row.to_later.split('').map((b, t) => {
+        const j = i + 1 + t; return `<span class="${b === '1' ? 'one' : 'zero'}${relTo(i, j) ? ' rel' : ''}" data-k="${i}-${j}">${b}</span>`;
+      }).join('');
+      return `<tr class="${si === i ? 'sel' : ''}"><td>${row.H}</td><td class="bits">${cells || '<span class="zero">（最后一个氢，没有后续）</span>'}</td></tr>`;
+    }).join('') + '</tbody></table>';
+    const n = inv.length;
+    $('#fmtNote').innerHTML = fmt === 'compact'
+      ? `${n} 个氢有 ${n * (n - 1) / 2} 个氢对，按固定顺序压成一整串，第 k 位是 1 表示那一对同类。模型要在不分隔的长串里数准位置，氢一多就容易写错长度。`
+      : `每个氢写一行，只列它和后面各个氢的关系：第一行 ${n - 1} 位，逐行减少。行名就是对齐的锚点，所以长度错误几乎消失。`;
+  }
+  $$('[data-fmt]').forEach(b => b.addEventListener('click', () => {
+    fmt = b.dataset.fmt; $$('[data-fmt]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#fmtCompact').hidden = fmt !== 'compact'; $('#fmtRows').hidden = fmt !== 'rows'; renderFormats();
+  }));
+  function bitTip(e) {
+    const s = e.target.closest('span[data-k]'); if (!s) return null;
+    let i, j;
+    if (s.dataset.k.includes('-')) [i, j] = s.dataset.k.split('-').map(Number); else [i, j] = pairs[+s.dataset.k];
+    const same = clsOf[inv[i]] === clsOf[inv[j]];
+    const pos = s.dataset.k.includes('-') ? '' : `第 ${+s.dataset.k + 1} 位 · `;
+    return `${pos}<b>${inv[i]}</b> 与 <b>${inv[j]}</b>：${same ? '同类（1）' : '不同类（0）'}`;
+  }
+  bindTip($('#fmtCompact'), bitTip); bindTip($('#fmtRows'), bitTip);
+  function refreshSel() {
+    $$('#classChips .chip').forEach(b => b.setAttribute('aria-pressed', +b.dataset.cls === selCls));
+    $('#molHint').textContent = selCls == null ? '拖动旋转 · 点击氢原子' :
+      `${M.classes[selCls].description}：${M.classes[selCls].members.join('、')}`;
+    renderFormats(); draw();
+  }
+  refreshSel();
+
+  /* ---------- hero: the 153 H pairs of ibuprofen, morphing between the rows and compact formats ---------- */
+  (function heroCanvas() {
+    const cv = $('#heroCanvas'), g = cv.getContext('2d'), cap = $('#heroCap');
+    const HC = ['#4f9cf5', '#ff8a4c', '#19d3a8', '#f5b62a', '#ff6fa8', '#3fd15a', '#a99bff', '#ff7373'];
+    const n = M.inventory.length, cls = M.inventory.map(h => clsOf[h]);
+    const P = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) P.push({ i, j, same: cls[i] === cls[j], c: cls[i] });
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0, dpr = 1, tri = [], line = [], cell = 10, lab = [];
+    let mode = 0, from = 0, t0 = 0, auto = !reduce, phase = 0;   // phase 0 = rows (triangle), 1 = compact (line)
+    function layout() {
+      const r = cv.getBoundingClientRect(); dpr = window.devicePixelRatio || 1; W = r.width; H = r.height;
+      cv.width = W * dpr; cv.height = H * dpr;
+      const labW = 46;
+      cell = Math.min((W - labW - 8) / n, (H - 8) / n);   // n slots leave half a cell of margin on each side
+      const ox = labW + (W - labW - cell * (n - 1)) / 2, oy = (H - cell * (n - 1)) / 2;
+      tri = P.map(p => ({ x: ox + (p.j - 1) * cell, y: oy + p.i * cell }));
+      lab = M.inventory.slice(0, n - 1).map((h, i) => ({ t: h, x: ox - 8, y: oy + i * cell }));
+      // compact: one unbroken string, wrapped like text, no row anchors
+      const c2 = cell * 0.62, per = Math.floor((W - 16) / c2), rowsN = Math.ceil(P.length / per);
+      const lx = (W - per * c2) / 2 + c2 / 2, ly = (H - rowsN * c2 * 1.9) / 2 + c2;
+      line = P.map((p, k) => ({ x: lx + (k % per) * c2, y: ly + Math.floor(k / per) * c2 * 1.9 }));
+    }
+    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    function frame(now) {
+      if (!W) layout();
+      if (auto) {
+        const T = (now / 1000) % 8;   // 0–3 rows, 3–4.4 morph, 4.4–7 compact, 7–8.4 back (wraps)
+        phase = T < 3 ? 0 : T < 4.4 ? (T - 3) / 1.4 : T < 6.6 ? 1 : 1 - (T - 6.6) / 1.4;
+      } else if (t0) {
+        const u = Math.min(1, (now - t0) / 1200); phase = from + (mode - from) * u; if (u >= 1) t0 = 0;
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const lt = 1 - Math.min(1, phase * 3);
+      g.font = '500 ' + Math.max(8, Math.min(11, cell * 0.62)) + 'px ' + css('--font-mono'); g.textAlign = 'right'; g.textBaseline = 'middle';
+      g.fillStyle = `rgba(190,198,240,${0.75 * lt})`;
+      if (lt > 0) for (const l of lab) g.fillText(l.t, l.x, l.y);
+      P.forEach((p, k) => {
+        const local = Math.max(0, Math.min(1, (phase * 1.5 - (k / P.length) * 0.5)));
+        const e = ease(local), x = tri[k].x + (line[k].x - tri[k].x) * e, y = tri[k].y + (line[k].y - tri[k].y) * e;
+        const sz = cell * (0.74 - 0.22 * e);
+        if (p.same) {
+          g.shadowColor = HC[p.c]; g.shadowBlur = 10; g.fillStyle = HC[p.c];
+        } else { g.shadowBlur = 0; g.fillStyle = 'rgba(170,180,235,0.16)'; }
+        g.beginPath(); g.roundRect ? g.roundRect(x - sz / 2, y - sz / 2, sz, sz, sz * 0.22) : g.rect(x - sz / 2, y - sz / 2, sz, sz); g.fill();
+      });
+      g.shadowBlur = 0;
+      cap.textContent = phase < 0.5 ? `分行写法：每个氢一行，行名是对齐的锚点（${n - 1} 行）` : `紧凑写法：同样的 ${P.length} 位压成一整串，没有任何锚点`;
+      if (auto || t0) requestAnimationFrame(frame);
+    }
+    $('#heroToggle').addEventListener('click', () => {
+      auto = false; from = phase; mode = phase < 0.5 ? 1 : 0;
+      if (reduce) { phase = mode; t0 = 0; } else { t0 = performance.now(); }
+      requestAnimationFrame(frame);
+    });
+    new ResizeObserver(() => { layout(); if (!auto && !t0) requestAnimationFrame(frame); }).observe(cv);
+    requestAnimationFrame(frame);
+  })();
+
+
+  /* ---------- leaderboard ---------- */
+  function stack(counts, total) {
+    return `<div class="stackbar">` + CAT.map(([k]) => counts[k] ? `<div class="bg-${k}" style="width:${counts[k] / total * 100}%" title="${CATNAME[k]} ${counts[k]}"></div>` : '').join('') + '</div>';
+  }
+  function catCounts(arm) {
+    const c = {}; for (const [s, n] of Object.entries(arm.status_counts)) c[catOf(s)] = (c[catOf(s)] || 0) + n;
+    c.none = (c.none || 0) + (arm.planned - Object.values(arm.status_counts).reduce((a, b) => a + b, 0));
+    return c;
+  }
+  function hardScore(r) {
+    const planned = (r.scope.H1 ? 8 : 0) + 10 * r.scope.enriched_groups.length;
+    const ok = R.constructed.filter(g => g.cells[r.run] && g.cells[r.run].status === 'exact').length;
+    return { ok, planned, rate: planned ? ok / planned : -1 };
+  }
+  const TIERN = { H06_12: '6–12 H', H13_20: '13–20 H', H21_26: '21–26 H', H27_32: '27–32 H' };
+  const SORT = {
+    rows: r => [rate(r, 'rows'), rate(r, 'compact')],
+    compact: r => [rate(r, 'compact'), rate(r, 'rows')],
+    delta: r => [r.paired.rows_minus_compact, rate(r, 'rows')],
+    hard: r => [hardScore(r).rate, rate(r, 'rows')],
+  };
+  let sortKey = 'rows';
+  const open = new Set();
+  function h1Cells(r, big) {
+    if (!r.H1.length) return '<span class="small muted">—</span>';
+    return `<span class="h1s${big ? ' big' : ''}">` + r.H1.map(x => {
+      const k = catOf(x.status);
+      return `<i class="bg-${k}" title="${x.item_id} ${x.stratum}：${STNAME[x.status] || x.status}${x.all_merge ? '，全部合并' : ''}">${x.all_merge ? 'M' : ''}</i>`;
+    }).join('') + '</span>';
+  }
+  function meter(r, arm) {
+    const a = r.arms[arm], v = a.exact / a.planned;
+    return `<span class="meter ${arm}"><span class="track"><i style="width:${v * 100}%"></i></span><span class="v num">${Math.round(v * 100)}%</span></span>`;
+  }
+  function body(r) {
+    const p = r.paired, bw = 220, bh = 18;
+    const blockBars = Object.entries(p.per_block).map(([b, v]) => {
+      const x = v >= 0 ? bw / 2 : bw / 2 + v * bw / 2, w = Math.abs(v) * bw / 2;
+      return `<div class="bar-row" style="grid-template-columns:40px minmax(0,1fr) 40px"><span class="mono small">${b}</span>
+        <svg viewBox="0 0 ${bw} ${bh}" width="100%" height="${bh}" preserveAspectRatio="none"><line class="axisl" x1="${bw / 2}" x2="${bw / 2}" y1="0" y2="${bh}"/>
+        <rect x="${x}" y="3" width="${w}" height="${bh - 6}" rx="3" style="fill:var(--accent)"/></svg>
+        <span class="num small" style="text-align:right">${v >= 0 ? '+' : ''}${Math.round(v * 100)}</span></div>`;
+    }).join('');
+    const tiers = Object.keys(TIERN);
+    const tierGrid = `<div class="heat mini" style="grid-template-columns: 44px repeat(4, minmax(0, 1fr))"><div></div>` + tiers.map(t => `<div class="ch">${TIERN[t]}</div>`).join('') +
+      ['compact', 'rows'].map(arm => `<div class="rh small">${arm === 'compact' ? '紧凑' : '分行'}</div>` + tiers.map(t => {
+        const [k, n] = r.tiers[arm][t], step = n ? Math.min(5, Math.round(k / n * 5)) : 0;
+        return `<div class="cell" style="background:var(--seq-${step});color:${step >= 3 ? 'var(--plate)' : 'var(--ink)'}">${k}/${n}</div>`;
+      }).join('')).join('') + '</div>';
+    const hs = hardScore(r);
+    const devs = R.deviations.filter(d => d.run === r.run);
+    return `<div class="lb-detail">
+      <div class="stack">
+        <div class="kv">
+          <div><b class="num">${r.arms.compact.exact}/${r.arms.compact.planned}</b><span>紧凑写法正确</span></div>
+          <div><b class="num">${r.arms.rows.exact}/${r.arms.rows.planned}</b><span>分行写法正确</span></div>
+          <div><b class="num">${p.rows_minus_compact >= 0 ? '+' : ''}${Math.round(p.rows_minus_compact * 100)}</b><span>差值（百分点）</span></div>
+          <div><b class="num">${p.bootstrap95 ? `${Math.round(p.bootstrap95[0] * 100)}–${Math.round(p.bootstrap95[1] * 100)}` : '—'}</b><span>${p.bootstrap95 ? '95% 区间' : '手工批量不给区间'}</span></div>
+        </div>
+        <span class="small muted">配对四格（同一结构两种写法）</span>
+        <table class="data"><thead><tr><th></th><th class="r">分行对</th><th class="r">分行错</th></tr></thead><tbody>
+          <tr><td>紧凑对</td><td class="r">${p.both}</td><td class="r">${p.compact_only}</td></tr>
+          <tr><td>紧凑错</td><td class="r">${p.rows_only}</td><td class="r">${p.neither}</td></tr></tbody></table>
+        <div class="row">${[CHANNEL[r.channel] || r.channel, r.batch === 1 ? '逐题' : r.batch + ' 题一批', r.mode, r.platform].filter(Boolean).map(t => `<span class="badge">${esc(t)}</span>`).join('')}</div>
+      </div>
+      <div class="stack">
+        <span class="small muted">各区组的分行减紧凑（百分点，每区组 10 个结构）</span><div class="bars">${blockBars}</div>
+        <span class="small muted">作答结果构成</span>
+        <div class="bar-row" style="grid-template-columns:40px minmax(0,1fr)"><span class="small">紧凑</span>${stack(catCounts(r.arms.compact), r.arms.compact.planned)}</div>
+        <div class="bar-row" style="grid-template-columns:40px minmax(0,1fr)"><span class="small">分行</span>${stack(catCounts(r.arms.rows), r.arms.rows.planned)}</div>
+      </div>
+      <div class="stack">
+        <span class="small muted">紧凑与分行按氢数分层</span>${tierGrid}
+        <span class="small muted">难题 H1（8 张）${hs.planned ? ` · 难图合计 ${hs.ok}/${hs.planned}` : ''}</span>${h1Cells(r, true)}
+        ${devs.map(d => `<p class="small muted">注：${esc(d.statement)}</p>`).join('')}
+      </div>
+    </div>`;
+  }
+  function lb() {
+    const list = [...runs].sort((a, b) => { const x = SORT[sortKey](a), y = SORT[sortKey](b); return y[0] - x[0] || y[1] - x[1]; });
+    $('#lb').innerHTML = `<div class="lb-cols" aria-hidden="true"><span>#</span><span>配置</span><span>紧凑写法</span><span>分行写法</span><span class="r">差值</span><span>难题 H1</span><span class="r">难图</span><span></span></div>` +
+      list.map((r, i) => {
+        const hs = hardScore(r), on = open.has(r.run), d = Math.round(r.paired.rows_minus_compact * 100);
+        return `<div class="lb-item${on ? ' open' : ''}" role="listitem" data-run="${r.run}">
+          <button type="button" class="lb-head" aria-expanded="${on}" aria-controls="lbb-${r.run}">
+            <span class="rank num">${String(i + 1).padStart(2, '0')}</span>
+            <span class="who"><b>${esc(r.name)}</b><span class="sub">${CHANNEL[r.channel] || r.channel}${r.arms.rows.planned < 50 ? ' · 30 个结构' : ''}</span></span>
+            ${meter(r, 'compact')}${meter(r, 'rows')}
+            <span class="delta num${d >= 40 ? ' big' : ''}">${d >= 0 ? '+' : ''}${d}</span>
+            ${h1Cells(r)}
+            <span class="hard num">${hs.planned ? `${hs.ok}<small>/${hs.planned}</small>` : '—'}</span>
+            <span class="chev" aria-hidden="true"></span>
+          </button>
+          <div class="lb-body" id="lbb-${r.run}"><div class="lb-inner">${on ? body(r) : ''}</div></div>
+        </div>`;
+      }).join('');
+    $$('#lb .lb-head').forEach(btn => btn.addEventListener('click', () => toggle(btn.closest('.lb-item').dataset.run)));
+  }
+  function toggle(run, force) {
+    const item = $(`#lb .lb-item[data-run="${run}"]`), on = force ?? !open.has(run);
+    on ? open.add(run) : open.delete(run);
+    if (on) $('.lb-inner', item).innerHTML = body(R.runs[run]);
+    item.classList.toggle('open', on); $('.lb-head', item).setAttribute('aria-expanded', on);
+    $('#lbAll').textContent = open.size === runs.length ? '全部收起' : '全部展开';
+  }
+  $$('[data-sort]').forEach(b => b.addEventListener('click', () => {
+    sortKey = b.dataset.sort; $$('[data-sort]').forEach(x => x.setAttribute('aria-pressed', x === b)); lb();
+  }));
+  $('#lbAll').addEventListener('click', () => { const all = open.size !== runs.length; runs.forEach(r => toggle(r.run, all)); });
+  open.add(runs[0].run);
+  lb();
+
+  /* ---------- slope chart ---------- */
+  function slope() {
+    const w = 520, h = 400, top = 28, bot = 34, x0 = 70, x1 = 300;
+    const y = v => top + (1 - v) * (h - top - bot);
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="各配置紧凑与分行写法正确率">`;
+    for (const v of [0, 0.25, 0.5, 0.75, 1]) s += `<line class="gridl" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text x="${x0 - 10}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`;
+    s += `<text x="${x0}" y="${h - 10}" text-anchor="middle" class="ink">紧凑写法</text><text x="${x1}" y="${h - 10}" text-anchor="middle" class="ink">分行写法</text>`;
+    const lab = runs.map(r => ({ r, y: y(rate(r, 'rows')) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < lab.length; i++) if (lab[i].y - lab[i - 1].y < 15) lab[i].y = lab[i - 1].y + 15;
+    const ly = Object.fromEntries(lab.map(l => [l.r.run, l.y]));
+    const left = runs.map(r => ({ r, y: y(rate(r, 'compact')) })).sort((a, b) => a.y - b.y);
+    const showLeft = new Set(); let lastY = -99;
+    for (const l of left) if (l.y - lastY >= 14) { showLeft.add(l.r.run); lastY = l.y; }
+    for (const r of runs) {
+      const a = rate(r, 'compact'), b = rate(r, 'rows'), sub = r.arms.rows.planned < 50;
+      s += `<g class="slope-g" data-run="${r.run}" tabindex="0" role="button" aria-label="${esc(r.name)}：在排行榜中查看">
+        <line class="hit" x1="${x0}" y1="${y(a)}" x2="${x1}" y2="${y(b)}"/>
+        <line class="slope-line" x1="${x0}" y1="${y(a)}" x2="${x1}" y2="${y(b)}" ${sub ? 'stroke-dasharray="5 4"' : ''}/>
+        <circle class="dot" cx="${x0}" cy="${y(a)}" r="4.5"/><circle class="dot" cx="${x1}" cy="${y(b)}" r="4.5"/>
+        <text x="${x1 + 12}" y="${ly[r.run] + 4}">${esc(r.name)}${sub ? '（30）' : ''} · ${pct(b)}</text>
+        ${showLeft.has(r.run) ? `<text x="${x0 - 40}" y="${y(a) + 4}" text-anchor="end" style="font-size:11px">${pct(a)}</text>` : ''}
+      </g>`;
+    }
+    $('#slope').innerHTML = s + '</svg>';
+    $$('#slope .slope-g').forEach(g => {
+      const go = () => { toggle(g.dataset.run, true); $(`#lb .lb-item[data-run="${g.dataset.run}"]`).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
+      g.addEventListener('click', go);
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      bindTip(g, () => { const r = R.runs[g.dataset.run]; return `<b>${esc(r.name)}</b><br>紧凑 ${r.arms.compact.exact}/${r.arms.compact.planned} · 分行 ${r.arms.rows.exact}/${r.arms.rows.planned}<br><span style="opacity:.75">点击查看详情</span>`; });
+    });
+  }
+  slope();
+
+  /* ---------- heatmap ---------- */
+  let heatArm = 'compact';
+  function heat() {
+    const tiers = Object.keys(TIERN);
+    let s = `<div class="heat" style="grid-template-columns: minmax(130px, 1.3fr) repeat(4, minmax(64px, 1fr))"><div></div>` + tiers.map(t => `<div class="ch">${TIERN[t]}</div>`).join('');
+    for (const r of runs) {
+      s += `<div class="rh">${esc(r.name)}</div>`;
+      for (const t of tiers) {
+        const [k, n] = r.tiers[heatArm][t]; const v = n ? k / n : 0, step = n ? Math.min(5, Math.round(v * 5)) : 0;
+        s += `<div class="cell" style="background:var(--seq-${step});color:${step >= 3 ? 'var(--plate)' : 'var(--ink)'}" data-tip="${esc(r.name)} · ${TIERN[t]}：${k}/${n}">${k}/${n}</div>`;
+      }
+    }
+    $('#heat').outerHTML = s + '</div>';
+    const el = $('#gap .heat'); el.id = 'heat';
+    bindTip(el, e => e.target.dataset.tip || null);
+  }
+  $$('[data-heat]').forEach(b => b.addEventListener('click', () => { heatArm = b.dataset.heat; $$('[data-heat]').forEach(x => x.setAttribute('aria-pressed', x === b)); heat(); }));
+  heat();
+
+  /* ---------- constructed matrix ---------- */
+  function matrix() {
+    const G = R.constructed, strata = ['20H-hard', '20H-control', '24H-hard', '24H-control'];
+    const SN = { '20H-hard': '20 H 难图', '20H-control': '20 H 对照', '24H-hard': '24 H 难图', '24H-control': '24 H 对照' };
+    const cols = `minmax(140px, 180px) repeat(${G.length}, minmax(10px, 1fr))`;
+    let s = `<div class="matrix" style="grid-template-columns:${cols}"><div></div>`;
+    for (const st of strata) { const n = G.filter(g => g.stratum === st).length; s += `<div class="grp" style="grid-column: span ${n}">${SN[st]}</div>`; }
+    const mrows = runs.filter(r => G.some(g => g.cells[r.run]));
+    for (const r of mrows) {
+      const ok = G.filter(g => g.cells[r.run] && g.cells[r.run].status === 'exact').length;
+      s += `<div class="lab" title="${esc(r.name)}">${esc(r.name)} <span class="muted num">${ok}</span></div>`;
+      for (const g of G) {
+        const c = g.cells[r.run], isH1 = g.items.some(i => i.startsWith('H1'));
+        if (!c) { s += `<div class="m empty${isH1 ? ' h1' : ''}" data-g="${g.graph}" data-r="${r.run}"></div>`; continue; }
+        const k = catOf(c.status);
+        s += `<div class="m bg-${k}${isH1 ? ' h1' : ''}" data-g="${g.graph}" data-r="${r.run}">${c.all_merge ? 'M' : ''}</div>`;
+      }
+    }
+    s += '</div>';
+    $('#matrix').outerHTML = s; const el = $('#hard-graphs .matrix'); el.id = 'matrix';
+    const byId = Object.fromEntries(G.map(g => [g.graph, g]));
+    bindTip(el, e => {
+      const d = e.target.dataset; if (!d.g) return null;
+      const g = byId[d.g], c = g.cells[d.r], r = R.runs[d.r];
+      return `<b>${esc(r.name)}</b><br>${g.items.join(' / ')} · ${SN[g.stratum]} · 图对 ${g.pair}<br>${c ? (STNAME[c.status] || c.status) + (c.all_merge ? '，全部合并成一类' : '') : '未授权或未采集'}`;
+    });
+    $('#matrixNote').textContent = `每行一个配置，右侧数字为 48 张图中严格正确的张数。carbon（API）只做了 H1 且因额度中断；Claude 的 E4 一批 10 张被平台拦截，计为未交付。`;
+  }
+  matrix();
+
+  /* ---------- failure bars ---------- */
+  let failArm = 'compact';
+  function failBars() {
+    $('#failBars').innerHTML = runs.map(r => {
+      const a = r.arms[failArm], c = catCounts(a);
+      const detail = Object.entries(a.format_detail).map(([k, v]) => `${FMTNAME[k] || k} ${v}`).join('、');
+      return `<div class="bar-row" data-run="${r.run}"><span class="name" title="${esc(r.name)}">${esc(r.name)}</span>${stack(c, a.planned)}<span class="num small muted" style="text-align:right">${a.exact}/${a.planned}</span></div>`;
+    }).join('');
+    $$('#failBars .bar-row').forEach(row => bindTip(row, () => {
+      const r = R.runs[row.dataset.run], a = r.arms[failArm], c = catCounts(a);
+      const fd = Object.entries(a.format_detail).map(([k, v]) => `${FMTNAME[k] || k} ${v}`).join('、');
+      return `<b>${esc(r.name)}</b> · ${failArm === 'compact' ? '紧凑' : '分行'}<br>` + CAT.filter(([k]) => c[k]).map(([k, n]) => `${n} ${c[k]}`).join('<br>') + (fd ? `<br><span style="opacity:.8">格式失败明细：${fd}</span>` : '');
+    }));
+  }
+  $$('[data-fail]').forEach(b => b.addEventListener('click', () => { failArm = b.dataset.fail; $$('[data-fail]').forEach(x => x.setAttribute('aria-pressed', x === b)); failBars(); }));
+  failBars();
+
+  /* ---------- exp2 ---------- */
+  const SETS = [['G', '结构 G'], ['T', '文字 T'], ['G+T', 'G+T'], ['E', '表征 E'], ['G+T+E', 'G+T+E'], ['Gref+T+E', 'G_ref+T+E']];
+  const okS = R.exp2.samples.filter(s => s.gate === 'ok');
+  $('#exp2Charts').innerHTML = okS.map(s => {
+    const r = R.runs[s.run], w = 460, rowH = 26, top = 8, x0 = 92, x1 = w - 52, h = top + SETS.length * rowH + 26;
+    const x = v => x0 + v * (x1 - x0);
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(r.name)} 各特征组 AUROC">`;
+    for (const v of [0, 0.5, 1]) svg += `<line class="${v === 0.5 ? 'axisl' : 'gridl'}" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h - 22}" ${v === 0.5 ? 'stroke-dasharray="3 3"' : ''}/><text x="${x(v)}" y="${h - 6}" text-anchor="middle">${v}</text>`;
+    SETS.forEach(([k, n], i) => {
+      const v = s.auroc[k]; if (v == null) return;
+      const y = top + i * rowH + 5, isE = k.includes('E');
+      svg += `<text x="${x0 - 8}" y="${y + 12}" text-anchor="end" class="ink">${n}</text>
+        <rect x="${x0}" y="${y}" width="${Math.max(0, x(v) - x0)}" height="16" rx="4" style="fill:${isE ? 'var(--accent)' : 'var(--s-exact)'}"/>
+        <text x="${x(v) + 6}" y="${y + 12}" class="ink num">${v.toFixed(3)}</text>`;
+    });
+    svg += '</svg>';
+    const ci = s.bootstrap95 ? s.bootstrap95['G+T+E - G+T'] : null;
+    return `<div class="stack" style="gap:4px"><h3>${esc(r.name)} · 错例富集面板</h3>
+      <span class="small muted">正确 ${s.exact_structures} 张图、语义错答 ${s.semantic_wrong_structures} 张图；虚线为随机水平 0.5。G+T+E 比 G+T ${s.increments['G+T+E - G+T'] >= 0 ? '+' : ''}${s.increments['G+T+E - G+T']}${ci ? `（95% 区间 ${ci[0]} 至 ${ci[1]}）` : '（手工批量，不给区间）'}。</span>${svg}</div>`;
+  }).join('') + `<p class="small muted">表征来自 ${R.exp2.encoder ? `${esc(R.exp2.encoder.model)}，第 ${R.exp2.encoder.main_layer} 层，${R.exp2.encoder.units} 条说明` : 'Qwen3-8B'}。深色条为含 E 的组合。</p>`;
+  const layers = ['L0', 'L8', 'L16', 'L24'];
+  $('#layerTable').innerHTML = `<table class="data"><thead><tr><th>样本</th>${layers.map(l => `<th class="r">${l}</th>`).join('')}<th class="r">L32</th></tr></thead><tbody>` +
+    okS.map(s => `<tr><td>${esc(R.runs[s.run].name)}</td>${layers.map(l => `<td class="r">${s.layers[l] ? s.layers[l].E.toFixed(3) : '—'}</td>`).join('')}<td class="r">${s.auroc.E.toFixed(3)}</td></tr>`).join('') +
+    '</tbody></table><p class="small muted">表征 E 单独的 AUROC，按层。L0 是词嵌入层。</p>';
+  const GATE = { insufficient_events: '对错一方不足 10 张图', insufficient_fold_support: '有的折里缺一类' };
+  const rest = R.exp2.samples.filter(s => s.gate !== 'ok').sort((a, b) => a.run.localeCompare(b.run));
+  $('#gateTable').innerHTML = `<table class="data"><thead><tr><th>配置</th><th>样本</th><th class="r">正确</th><th class="r">错答</th><th>原因</th></tr></thead><tbody>` +
+    rest.map(s => `<tr><td>${esc((R.runs[s.run] || { name: s.run }).name)}</td><td>${s.sample === 'main' ? '主榜' : '富集'}</td><td class="r">${s.exact_structures}</td><td class="r">${s.semantic_wrong_structures}</td><td class="small">${GATE[s.gate] || s.gate}</td></tr>`).join('') + '</tbody></table>';
+
+  /* ---------- methods ---------- */
+  const DEVNAME = { deepseek_pilot: 'DeepSeek 冻结前试跑', carbon_api_subset: 'carbon API 只跑子集', antigravity_post_hoc: 'carbon 订阅事后加入',
+    claude_safety_block: 'Claude 一批被拦截', qwen_rerun: 'Qwen3-8B 中断后重跑', manual_batches: '手工批量不给区间', deepseek_exposure: 'DeepSeek 历史曝光' };
+  $('#devs').innerHTML = R.deviations.map(d => `<div><b>${DEVNAME[d.id] || d.id}</b><span>${esc(d.statement)}</span></div>`).join('');
+  const br = R.carbon_bridge;
+  if (br && typeof br === 'object') {
+    $('#bridge').innerHTML = `<table class="data"><thead><tr><th>写法</th><th class="r">都对</th><th class="r">只 API 对</th><th class="r">只订阅对</th><th class="r">都错</th></tr></thead><tbody>` +
+      Object.entries(br).map(([a, v]) => `<tr><td>${a === 'compact' ? '紧凑' : '分行'}</td><td class="r">${v.both}</td><td class="r">${v.first_only}</td><td class="r">${v.second_only}</td><td class="r">${v.neither}</td></tr>`).join('') + '</tbody></table>';
+  }
+  $('#runTable').innerHTML = `<table class="data"><thead><tr><th>配置</th><th>渠道</th><th>采集范围</th></tr></thead><tbody>` +
+    runs.map(r => `<tr><td>${esc(r.name)}</td><td class="small">${CHANNEL[r.channel] || r.channel}${r.batch > 1 ? ' · ' + r.batch + ' 题一批' : ''}</td><td class="small mono">${[...r.scope.main_groups, r.scope.H1 ? 'H1' : null, ...r.scope.enriched_groups].filter(Boolean).join(' ')}</td></tr>`).join('') +
+    (R.pending_runs.length ? `<tr><td colspan="3" class="small muted">采集中：${R.pending_runs.map(esc).join('、')}</td></tr>` : '') + '</tbody></table>';
+
+  /* ---------- next ---------- */
+  const COND = [['R0', '无理由', '基线'], ['R+', '本图的正确理由', '能否拉向真值'], ['R−', '本图的错误理由', '主端点：是否被带偏'],
+    ['Rx', '别的图的正确理由', '任意一段理由的效应'], ['R+m', '正确理由删去结论句', '只留推理过程'], ['R−m', '错误理由删去结论句', '照抄还是被影响']];
+  $('#cond').innerHTML = COND.map(([k, a, b]) => `<div><b>${k}</b><span>${a}</span><span class="small muted">${b}</span></div>`).join('');
+
+  /* ---------- footer & nav ---------- */
+  $('#foot').innerHTML = `<span>计划冻结于 ${esc((R.plan_frozen_utc || '').slice(0, 10))}。所有数字来自 release.json，由 build_release.py 从冻结的结果文件生成，不含逐题真值、参考分区、原始回复或说明原文。</span>
+    <span class="mono">${Object.entries(R.sources).map(([k, v]) => `${k} ${v.slice(0, 12)}`).join(' · ')}</span><span class="public-links"><a href="./data/release.json">公开结果数据 · JSON</a><a href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub 仓库</a></span>`;
+  const progress = $('.read-progress');
+  function updateProgress() {
+    const extent = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.transform = 'scaleX(' + (extent > 0 ? Math.min(1, Math.max(0, window.scrollY / extent)) : 0) + ')';
+  }
+  addEventListener('scroll', updateProgress, {passive:true});
+  addEventListener('resize', updateProgress);
+  updateProgress();
+  const navLinks = $$('.nav a');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
+  $$('main section').forEach(s => io.observe(s));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw());
+  new MutationObserver(() => draw()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+</script>
+
+</body>
+</html>

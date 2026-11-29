@@ -1,0 +1,4287 @@
+{
+ "title": "拓扑氢分组：多模型比较与推理文本表征",
+ "target": "nmrexp-topological-h-v1",
+ "plan_frozen_utc": "2026-11-27T15:49:32.035464+00:00",
+ "counts": {
+  "main_structures": 50,
+  "challenge_graphs": 8,
+  "enriched_graphs": 48
+ },
+ "runs": {
+  "claude-opus-5.5-high": {
+   "run": "claude-opus-5.5-high",
+   "display": "Claude Opus 5.5",
+   "channel": "attachment",
+   "batch": 10,
+   "mode": "high",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "H1": true,
+    "enriched_groups": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   "arms": {
+    "compact": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 17,
+     "rate": 0.34,
+     "wilson95": [
+      0.2244,
+      0.4785
+     ],
+     "status_counts": {
+      "exact": 17,
+      "invalid_format": 25,
+      "semantic_wrong": 8
+     },
+     "format_detail": {
+      "coverage_length": 25
+     }
+    },
+    "rows": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 48,
+     "rate": 0.96,
+     "wilson95": [
+      0.8654,
+      0.989
+     ],
+     "status_counts": {
+      "exact": 48,
+      "semantic_wrong": 2
+     },
+     "format_detail": {}
+    }
+   },
+   "paired": {
+    "n": 50,
+    "both": 17,
+    "rows_only": 31,
+    "compact_only": 0,
+    "neither": 2,
+    "rows_minus_compact": 0.62,
+    "mcnemar_p": 9.313225746154785e-10,
+    "per_block": {
+     "B01": 0.6,
+     "B02": 0.8,
+     "B03": 0.6,
+     "B04": 0.4,
+     "B05": 0.7
+    },
+    "bootstrap95": null
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      10,
+      13
+     ],
+     "H13_20": [
+      6,
+      13
+     ],
+     "H21_26": [
+      1,
+      12
+     ],
+     "H27_32": [
+      0,
+      12
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      13,
+      13
+     ],
+     "H21_26": [
+      10,
+      12
+     ],
+     "H27_32": [
+      12,
+      12
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "semantic_wrong",
+     "all_merge": true
+    }
+   ],
+   "enriched_cells": {
+    "20H-control": {
+     "semantic_wrong": 7,
+     "exact": 3,
+     "invalid_format": 2
+    },
+    "20H-hard": {
+     "semantic_wrong": 7,
+     "exact": 2,
+     "invalid_format": 3
+    },
+    "24H-control": {
+     "semantic_wrong": 7,
+     "exact": 3,
+     "invalid_format": 2
+    },
+    "24H-hard": {
+     "semantic_wrong": 7,
+     "exact": 2,
+     "invalid_format": 3
+    }
+   },
+   "platform": "Claude",
+   "registered_utc": "2026-11-28T00:18:22.715258+00:00"
+  },
+  "deepseek-flash-api-v2": {
+   "run": "deepseek-flash-api-v2",
+   "display": "deepseek-flash",
+   "channel": "api",
+   "batch": 1,
+   "mode": "thinking/high",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "H1": true,
+    "enriched_groups": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   "arms": {
+    "compact": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 16,
+     "rate": 0.32,
+     "wilson95": [
+      0.2076,
+      0.4581
+     ],
+     "status_counts": {
+      "invalid_format": 31,
+      "semantic_wrong": 3,
+      "exact": 16
+     },
+     "format_detail": {
+      "coverage_length": 31
+     }
+    },
+    "rows": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 47,
+     "rate": 0.94,
+     "wilson95": [
+      0.8378,
+      0.9794
+     ],
+     "status_counts": {
+      "exact": 47,
+      "semantic_wrong": 1,
+      "invalid_format": 2
+     },
+     "format_detail": {
+      "coverage_length": 2
+     }
+    }
+   },
+   "paired": {
+    "n": 50,
+    "both": 16,
+    "rows_only": 31,
+    "compact_only": 0,
+    "neither": 3,
+    "rows_minus_compact": 0.62,
+    "mcnemar_p": 9.313225746154785e-10,
+    "per_block": {
+     "B01": 0.7,
+     "B02": 0.5,
+     "B03": 0.7,
+     "B04": 0.6,
+     "B05": 0.6
+    },
+    "bootstrap95": [
+     0.52,
+     0.72
+    ]
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      12,
+      13
+     ],
+     "H13_20": [
+      4,
+      13
+     ],
+     "H21_26": [
+      0,
+      12
+     ],
+     "H27_32": [
+      0,
+      12
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      12,
+      13
+     ],
+     "H21_26": [
+      10,
+      12
+     ],
+     "H27_32": [
+      12,
+      12
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "semantic_wrong",
+     "all_merge": true
+    }
+   ],
+   "enriched_cells": {
+    "20H-control": {
+     "semantic_wrong": 6,
+     "exact": 6
+    },
+    "20H-hard": {
+     "semantic_wrong": 6,
+     "exact": 6
+    },
+    "24H-control": {
+     "exact": 9,
+     "semantic_wrong": 3
+    },
+    "24H-hard": {
+     "semantic_wrong": 5,
+     "exact": 7
+    }
+   },
+   "platform": "DeepSeek API",
+   "registered_utc": "2026-11-27T15:49:48.593597+00:00"
+  },
+  "gemini-4-carbon-antigravity": {
+   "run": "gemini-4-carbon-antigravity",
+   "display": "gemini-4-carbon",
+   "channel": "attachment",
+   "batch": 10,
+   "mode": "high",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "H1": true,
+    "enriched_groups": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   "arms": {
+    "compact": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 41,
+     "rate": 0.82,
+     "wilson95": [
+      0.692,
+      0.9023
+     ],
+     "status_counts": {
+      "exact": 41,
+      "invalid_format": 9
+     },
+     "format_detail": {
+      "coverage_length": 9
+     }
+    },
+    "rows": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 50,
+     "rate": 1.0,
+     "wilson95": [
+      0.9287,
+      1.0
+     ],
+     "status_counts": {
+      "exact": 50
+     },
+     "format_detail": {}
+    }
+   },
+   "paired": {
+    "n": 50,
+    "both": 41,
+    "rows_only": 9,
+    "compact_only": 0,
+    "neither": 0,
+    "rows_minus_compact": 0.18,
+    "mcnemar_p": 0.00390625,
+    "per_block": {
+     "B01": 0.2,
+     "B02": 0.2,
+     "B03": 0.3,
+     "B04": 0.1,
+     "B05": 0.1
+    },
+    "bootstrap95": null
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      13,
+      13
+     ],
+     "H21_26": [
+      9,
+      12
+     ],
+     "H27_32": [
+      6,
+      12
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      13,
+      13
+     ],
+     "H21_26": [
+      12,
+      12
+     ],
+     "H27_32": [
+      12,
+      12
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "exact",
+     "all_merge": false
+    }
+   ],
+   "enriched_cells": {
+    "20H-control": {
+     "exact": 11,
+     "semantic_wrong": 1
+    },
+    "20H-hard": {
+     "exact": 12
+    },
+    "24H-control": {
+     "exact": 11,
+     "semantic_wrong": 1
+    },
+    "24H-hard": {
+     "exact": 12
+    }
+   },
+   "platform": "Antigravity 云端环境（订阅，上传附件）",
+   "registered_utc": "2026-11-29T02:15:40.616255+00:00"
+  },
+  "gemini-4-carbon-api": {
+   "run": "gemini-4-carbon-api",
+   "display": "gemini-4-carbon",
+   "channel": "api",
+   "batch": 1,
+   "mode": "high",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03"
+    ],
+    "H1": true,
+    "enriched_groups": []
+   },
+   "arms": {
+    "compact": {
+     "planned": 30,
+     "attempted": 30,
+     "exact": 22,
+     "rate": 0.7333,
+     "wilson95": [
+      0.5555,
+      0.8582
+     ],
+     "status_counts": {
+      "exact": 22,
+      "truncated": 3,
+      "invalid_format": 4,
+      "semantic_wrong": 1
+     },
+     "format_detail": {
+      "coverage_length": 4
+     }
+    },
+    "rows": {
+     "planned": 30,
+     "attempted": 30,
+     "exact": 29,
+     "rate": 0.9667,
+     "wilson95": [
+      0.8333,
+      0.9941
+     ],
+     "status_counts": {
+      "exact": 29,
+      "transport_error": 1
+     },
+     "format_detail": {}
+    }
+   },
+   "paired": {
+    "n": 30,
+    "both": 21,
+    "rows_only": 8,
+    "compact_only": 1,
+    "neither": 0,
+    "rows_minus_compact": 0.2333,
+    "mcnemar_p": 0.0390625,
+    "per_block": {
+     "B01": 0.1,
+     "B02": 0.2,
+     "B03": 0.4
+    },
+    "bootstrap95": [
+     0.1,
+     0.3667
+    ]
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      9,
+      9
+     ],
+     "H13_20": [
+      6,
+      7
+     ],
+     "H21_26": [
+      5,
+      8
+     ],
+     "H27_32": [
+      2,
+      6
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      8,
+      9
+     ],
+     "H13_20": [
+      7,
+      7
+     ],
+     "H21_26": [
+      8,
+      8
+     ],
+     "H27_32": [
+      6,
+      6
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "transport_error",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "transport_error",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "transport_error",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "transport_error",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "unattempted",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "unattempted",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "unattempted",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "unattempted",
+     "all_merge": false
+    }
+   ],
+   "enriched_cells": {},
+   "platform": "Gemini API（OpenAI 兼容接口）",
+   "registered_utc": "2026-11-28T00:22:45.774973+00:00"
+  },
+  "gemini-4-hydrogen-api": {
+   "run": "gemini-4-hydrogen-api",
+   "display": "gemini-4-hydrogen",
+   "channel": "api",
+   "batch": 1,
+   "mode": "high",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "H1": true,
+    "enriched_groups": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   "arms": {
+    "compact": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 29,
+     "rate": 0.58,
+     "wilson95": [
+      0.4423,
+      0.7062
+     ],
+     "status_counts": {
+      "invalid_format": 21,
+      "exact": 29
+     },
+     "format_detail": {
+      "coverage_length": 21
+     }
+    },
+    "rows": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 49,
+     "rate": 0.98,
+     "wilson95": [
+      0.895,
+      0.9965
+     ],
+     "status_counts": {
+      "exact": 49,
+      "semantic_wrong": 1
+     },
+     "format_detail": {}
+    }
+   },
+   "paired": {
+    "n": 50,
+    "both": 28,
+    "rows_only": 21,
+    "compact_only": 1,
+    "neither": 0,
+    "rows_minus_compact": 0.4,
+    "mcnemar_p": 1.0967254638671875e-05,
+    "per_block": {
+     "B01": 0.5,
+     "B02": 0.4,
+     "B03": 0.3,
+     "B04": 0.2,
+     "B05": 0.6
+    },
+    "bootstrap95": [
+     0.26,
+     0.52
+    ]
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      8,
+      13
+     ],
+     "H21_26": [
+      5,
+      12
+     ],
+     "H27_32": [
+      3,
+      12
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      13,
+      13
+     ],
+     "H21_26": [
+      11,
+      12
+     ],
+     "H27_32": [
+      12,
+      12
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "truncated",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "exact",
+     "all_merge": false
+    }
+   ],
+   "enriched_cells": {
+    "20H-control": {
+     "exact": 10,
+     "semantic_wrong": 2
+    },
+    "20H-hard": {
+     "exact": 11,
+     "semantic_wrong": 1
+    },
+    "24H-control": {
+     "exact": 12
+    },
+    "24H-hard": {
+     "truncated": 1,
+     "semantic_wrong": 1,
+     "exact": 10
+    }
+   },
+   "platform": "Gemini API（OpenAI 兼容接口）",
+   "registered_utc": "2026-11-27T16:44:11.522445+00:00"
+  },
+  "gpt-6.2-astra-high": {
+   "run": "gpt-6.2-astra-high",
+   "display": "GPT-6.2 astra",
+   "channel": "local_agent",
+   "batch": 10,
+   "mode": "high",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "H1": true,
+    "enriched_groups": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   "arms": {
+    "compact": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 43,
+     "rate": 0.86,
+     "wilson95": [
+      0.7381,
+      0.9305
+     ],
+     "status_counts": {
+      "exact": 43,
+      "invalid_format": 7
+     },
+     "format_detail": {
+      "coverage_length": 7
+     }
+    },
+    "rows": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 50,
+     "rate": 1.0,
+     "wilson95": [
+      0.9287,
+      1.0
+     ],
+     "status_counts": {
+      "exact": 50
+     },
+     "format_detail": {}
+    }
+   },
+   "paired": {
+    "n": 50,
+    "both": 43,
+    "rows_only": 7,
+    "compact_only": 0,
+    "neither": 0,
+    "rows_minus_compact": 0.14,
+    "mcnemar_p": 0.015625,
+    "per_block": {
+     "B01": 0.0,
+     "B02": 0.5,
+     "B03": 0.0,
+     "B04": 0.0,
+     "B05": 0.2
+    },
+    "bootstrap95": null
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      12,
+      13
+     ],
+     "H21_26": [
+      10,
+      12
+     ],
+     "H27_32": [
+      8,
+      12
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      13,
+      13
+     ],
+     "H21_26": [
+      12,
+      12
+     ],
+     "H27_32": [
+      12,
+      12
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "exact",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "exact",
+     "all_merge": false
+    }
+   ],
+   "enriched_cells": {
+    "20H-control": {
+     "exact": 12
+    },
+    "20H-hard": {
+     "exact": 12
+    },
+    "24H-control": {
+     "exact": 11,
+     "invalid_format": 1
+    },
+    "24H-hard": {
+     "exact": 12
+    }
+   },
+   "platform": "Codex（本地代理读取派发文件）",
+   "registered_utc": "2026-11-28T00:06:52.010785+00:00"
+  },
+  "gpt-6.2-sol-high": {
+   "run": "gpt-6.2-sol-high",
+   "display": "GPT-6.2 sol",
+   "channel": "local_agent",
+   "batch": 10,
+   "mode": "high",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "H1": true,
+    "enriched_groups": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   "arms": {
+    "compact": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 41,
+     "rate": 0.82,
+     "wilson95": [
+      0.692,
+      0.9023
+     ],
+     "status_counts": {
+      "exact": 41,
+      "invalid_format": 5,
+      "semantic_wrong": 4
+     },
+     "format_detail": {
+      "coverage_length": 5
+     }
+    },
+    "rows": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 47,
+     "rate": 0.94,
+     "wilson95": [
+      0.8378,
+      0.9794
+     ],
+     "status_counts": {
+      "exact": 47,
+      "semantic_wrong": 3
+     },
+     "format_detail": {}
+    }
+   },
+   "paired": {
+    "n": 50,
+    "both": 40,
+    "rows_only": 7,
+    "compact_only": 1,
+    "neither": 2,
+    "rows_minus_compact": 0.12,
+    "mcnemar_p": 0.0703125,
+    "per_block": {
+     "B01": 0.0,
+     "B02": 0.2,
+     "B03": 0.1,
+     "B04": 0.2,
+     "B05": 0.1
+    },
+    "bootstrap95": null
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      13,
+      13
+     ],
+     "H13_20": [
+      13,
+      13
+     ],
+     "H21_26": [
+      8,
+      12
+     ],
+     "H27_32": [
+      7,
+      12
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      12,
+      13
+     ],
+     "H13_20": [
+      13,
+      13
+     ],
+     "H21_26": [
+      12,
+      12
+     ],
+     "H27_32": [
+      10,
+      12
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "semantic_wrong",
+     "all_merge": true
+    }
+   ],
+   "enriched_cells": {
+    "20H-control": {
+     "semantic_wrong": 3,
+     "exact": 9
+    },
+    "20H-hard": {
+     "semantic_wrong": 2,
+     "exact": 10
+    },
+    "24H-control": {
+     "semantic_wrong": 3,
+     "exact": 9
+    },
+    "24H-hard": {
+     "semantic_wrong": 2,
+     "exact": 10
+    }
+   },
+   "platform": "Codex（本地代理读取派发文件）",
+   "registered_utc": "2026-11-28T00:06:52.010438+00:00"
+  },
+  "qwen3-8b-vllm": {
+   "run": "qwen3-8b-vllm",
+   "display": "Qwen3-8B",
+   "channel": "api",
+   "batch": 1,
+   "mode": "thinking",
+   "scope": {
+    "main_groups": [
+     "B01",
+     "B02",
+     "B03",
+     "B04",
+     "B05"
+    ],
+    "H1": true,
+    "enriched_groups": [
+     "E1",
+     "E2",
+     "E3",
+     "E4"
+    ]
+   },
+   "arms": {
+    "compact": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0713
+     ],
+     "status_counts": {
+      "truncated": 9,
+      "invalid_format": 41
+     },
+     "format_detail": {
+      "contract_abort": 40,
+      "coverage_length": 1
+     }
+    },
+    "rows": {
+     "planned": 50,
+     "attempted": 50,
+     "exact": 0,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0713
+     ],
+     "status_counts": {
+      "invalid_format": 50
+     },
+     "format_detail": {
+      "schema": 30,
+      "contract_abort": 11,
+      "coverage_length": 8,
+      "invalid_json": 1
+     }
+    }
+   },
+   "paired": {
+    "n": 50,
+    "both": 0,
+    "rows_only": 0,
+    "compact_only": 0,
+    "neither": 50,
+    "rows_minus_compact": 0.0,
+    "mcnemar_p": 1.0,
+    "per_block": {
+     "B01": 0.0,
+     "B02": 0.0,
+     "B03": 0.0,
+     "B04": 0.0,
+     "B05": 0.0
+    },
+    "bootstrap95": [
+     0.0,
+     0.0
+    ]
+   },
+   "tiers": {
+    "compact": {
+     "H06_12": [
+      0,
+      13
+     ],
+     "H13_20": [
+      0,
+      13
+     ],
+     "H21_26": [
+      0,
+      12
+     ],
+     "H27_32": [
+      0,
+      12
+     ]
+    },
+    "rows": {
+     "H06_12": [
+      0,
+      13
+     ],
+     "H13_20": [
+      0,
+      13
+     ],
+     "H21_26": [
+      0,
+      12
+     ],
+     "H27_32": [
+      0,
+      12
+     ]
+    }
+   },
+   "H1": [
+    {
+     "item_id": "H1-01",
+     "stratum": "24H-hard",
+     "pair": "24-10",
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-02",
+     "stratum": "20H-control",
+     "pair": "20-02",
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-03",
+     "stratum": "20H-hard",
+     "pair": "20-08",
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-04",
+     "stratum": "24H-hard",
+     "pair": "24-01",
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-05",
+     "stratum": "20H-control",
+     "pair": "20-08",
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-06",
+     "stratum": "24H-control",
+     "pair": "24-10",
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-07",
+     "stratum": "24H-control",
+     "pair": "24-01",
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    {
+     "item_id": "H1-08",
+     "stratum": "20H-hard",
+     "pair": "20-02",
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   ],
+   "enriched_cells": {
+    "20H-control": {
+     "invalid_format": 11,
+     "semantic_wrong": 1
+    },
+    "20H-hard": {
+     "invalid_format": 11,
+     "exact": 1
+    },
+    "24H-control": {
+     "invalid_format": 12
+    },
+    "24H-hard": {
+     "invalid_format": 12
+    }
+   },
+   "platform": "vLLM 0.11.0 自部署（Google Colab，NVIDIA A100-SXM4-40GB）",
+   "registered_utc": "2026-11-29T04:46:19.953830+00:00"
+  }
+ },
+ "pending_runs": [
+  "kimi-k3.1-pro-qoder"
+ ],
+ "retired_runs": [
+  "deepseek-flash-api"
+ ],
+ "carbon_bridge": {
+  "compact": {
+   "n": 30,
+   "both": 19,
+   "first_only": 3,
+   "second_only": 4,
+   "neither": 4
+  },
+  "rows": {
+   "n": 30,
+   "both": 29,
+   "first_only": 0,
+   "second_only": 1,
+   "neither": 0
+  }
+ },
+ "empty_conversations": [
+  {
+   "run": "claude-opus-5.5-high",
+   "conversation_id": "E4-rows",
+   "units": 10
+  }
+ ],
+ "constructed": [
+  {
+   "graph": "20-01-hard",
+   "stratum": "20H-hard",
+   "pair": "20-01",
+   "items": [
+    "E1-09"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-02-hard",
+   "stratum": "20H-hard",
+   "pair": "20-02",
+   "items": [
+    "H1-08"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-03-hard",
+   "stratum": "20H-hard",
+   "pair": "20-03",
+   "items": [
+    "E2-06"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-04-hard",
+   "stratum": "20H-hard",
+   "pair": "20-04",
+   "items": [
+    "E3-06"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-05-hard",
+   "stratum": "20H-hard",
+   "pair": "20-05",
+   "items": [
+    "E3-09"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-06-hard",
+   "stratum": "20H-hard",
+   "pair": "20-06",
+   "items": [
+    "E1-08"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "exact",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-07-hard",
+   "stratum": "20H-hard",
+   "pair": "20-07",
+   "items": [
+    "E4-09"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-08-hard",
+   "stratum": "20H-hard",
+   "pair": "20-08",
+   "items": [
+    "H1-03"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-api": {
+     "status": "transport_error",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-09-hard",
+   "stratum": "20H-hard",
+   "pair": "20-09",
+   "items": [
+    "E3-08"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-10-hard",
+   "stratum": "20H-hard",
+   "pair": "20-10",
+   "items": [
+    "E2-09"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-11-hard",
+   "stratum": "20H-hard",
+   "pair": "20-11",
+   "items": [
+    "E4-05"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-12-hard",
+   "stratum": "20H-hard",
+   "pair": "20-12",
+   "items": [
+    "E4-01"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-01-control",
+   "stratum": "20H-control",
+   "pair": "20-01",
+   "items": [
+    "E2-04"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-02-control",
+   "stratum": "20H-control",
+   "pair": "20-02",
+   "items": [
+    "H1-02"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-api": {
+     "status": "transport_error",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-03-control",
+   "stratum": "20H-control",
+   "pair": "20-03",
+   "items": [
+    "E3-07"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "semantic_wrong",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-04-control",
+   "stratum": "20H-control",
+   "pair": "20-04",
+   "items": [
+    "E4-08"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-05-control",
+   "stratum": "20H-control",
+   "pair": "20-05",
+   "items": [
+    "E4-07"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-06-control",
+   "stratum": "20H-control",
+   "pair": "20-06",
+   "items": [
+    "E2-03"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-07-control",
+   "stratum": "20H-control",
+   "pair": "20-07",
+   "items": [
+    "E1-01"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-08-control",
+   "stratum": "20H-control",
+   "pair": "20-08",
+   "items": [
+    "H1-05"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-09-control",
+   "stratum": "20H-control",
+   "pair": "20-09",
+   "items": [
+    "E1-05"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "semantic_wrong",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-10-control",
+   "stratum": "20H-control",
+   "pair": "20-10",
+   "items": [
+    "E1-07"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-11-control",
+   "stratum": "20H-control",
+   "pair": "20-11",
+   "items": [
+    "E2-07"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "20-12-control",
+   "stratum": "20H-control",
+   "pair": "20-12",
+   "items": [
+    "E3-01"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-01-hard",
+   "stratum": "24H-hard",
+   "pair": "24-01",
+   "items": [
+    "H1-04"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-api": {
+     "status": "transport_error",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-02-hard",
+   "stratum": "24H-hard",
+   "pair": "24-02",
+   "items": [
+    "E3-02"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-03-hard",
+   "stratum": "24H-hard",
+   "pair": "24-03",
+   "items": [
+    "E4-04"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-04-hard",
+   "stratum": "24H-hard",
+   "pair": "24-04",
+   "items": [
+    "E4-10"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-05-hard",
+   "stratum": "24H-hard",
+   "pair": "24-05",
+   "items": [
+    "E3-03"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-06-hard",
+   "stratum": "24H-hard",
+   "pair": "24-06",
+   "items": [
+    "E1-02"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-07-hard",
+   "stratum": "24H-hard",
+   "pair": "24-07",
+   "items": [
+    "E1-03"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-08-hard",
+   "stratum": "24H-hard",
+   "pair": "24-08",
+   "items": [
+    "E2-05"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-09-hard",
+   "stratum": "24H-hard",
+   "pair": "24-09",
+   "items": [
+    "E2-08"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-10-hard",
+   "stratum": "24H-hard",
+   "pair": "24-10",
+   "items": [
+    "H1-01"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-api": {
+     "status": "transport_error",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "truncated",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-11-hard",
+   "stratum": "24H-hard",
+   "pair": "24-11",
+   "items": [
+    "E3-10"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-12-hard",
+   "stratum": "24H-hard",
+   "pair": "24-12",
+   "items": [
+    "E4-06"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-01-control",
+   "stratum": "24H-control",
+   "pair": "24-01",
+   "items": [
+    "H1-07"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-02-control",
+   "stratum": "24H-control",
+   "pair": "24-02",
+   "items": [
+    "E1-10"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-03-control",
+   "stratum": "24H-control",
+   "pair": "24-03",
+   "items": [
+    "E4-03"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-04-control",
+   "stratum": "24H-control",
+   "pair": "24-04",
+   "items": [
+    "E3-04"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-05-control",
+   "stratum": "24H-control",
+   "pair": "24-05",
+   "items": [
+    "E2-01"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-06-control",
+   "stratum": "24H-control",
+   "pair": "24-06",
+   "items": [
+    "E1-04"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-07-control",
+   "stratum": "24H-control",
+   "pair": "24-07",
+   "items": [
+    "E2-02"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-08-control",
+   "stratum": "24H-control",
+   "pair": "24-08",
+   "items": [
+    "E4-02"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "invalid_format",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-09-control",
+   "stratum": "24H-control",
+   "pair": "24-09",
+   "items": [
+    "E1-06"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-10-control",
+   "stratum": "24H-control",
+   "pair": "24-10",
+   "items": [
+    "H1-06"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-11-control",
+   "stratum": "24H-control",
+   "pair": "24-11",
+   "items": [
+    "E3-05"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "semantic_wrong",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  },
+  {
+   "graph": "24-12-control",
+   "stratum": "24H-control",
+   "pair": "24-12",
+   "items": [
+    "E2-10"
+   ],
+   "cells": {
+    "claude-opus-5.5-high": {
+     "status": "semantic_wrong",
+     "all_merge": true
+    },
+    "deepseek-flash-api-v2": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-carbon-antigravity": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gemini-4-hydrogen-api": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-astra-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "gpt-6.2-sol-high": {
+     "status": "exact",
+     "all_merge": false
+    },
+    "qwen3-8b-vllm": {
+     "status": "invalid_format",
+     "all_merge": false
+    }
+   }
+  }
+ ],
+ "exp2": {
+  "coverage": [
+   {
+    "run": "claude-opus-5.5-high",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 8,
+    "median_chars": 82.0,
+    "answer_tags": {
+     "explicit_answer": 8
+    }
+   },
+   {
+    "run": "claude-opus-5.5-high",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 30,
+    "median_chars": 89.5,
+    "answer_tags": {
+     "unclear": 3,
+     "explicit_answer": 23,
+     "no_explicit_answer": 4
+    }
+   },
+   {
+    "run": "claude-opus-5.5-high",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 77.0,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "claude-opus-5.5-high",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 49,
+    "median_chars": 79.0,
+    "answer_tags": {
+     "explicit_answer": 49
+    }
+   },
+   {
+    "run": "claude-opus-5.5-high",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 89.0,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "claude-opus-5.5-high",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 102.5,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 8,
+    "median_chars": 95.0,
+    "answer_tags": {
+     "explicit_answer": 8
+    }
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 40,
+    "median_chars": 81.5,
+    "answer_tags": {
+     "explicit_answer": 37,
+     "unclear": 3
+    }
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 88.0,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 85.5,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 68.0,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 90.5,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 8,
+    "median_chars": 106.0,
+    "answer_tags": {
+     "explicit_answer": 8
+    }
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 40,
+    "median_chars": 162.5,
+    "answer_tags": {
+     "explicit_answer": 32,
+     "unclear": 8
+    }
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 122.0,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 140.0,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 151.0,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 180.5,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gemini-4-carbon-api",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 0,
+    "median_chars": null,
+    "answer_tags": {}
+   },
+   {
+    "run": "gemini-4-carbon-api",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 0,
+    "median_chars": null,
+    "answer_tags": {}
+   },
+   {
+    "run": "gemini-4-carbon-api",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 27,
+    "median_chars": 207.0,
+    "answer_tags": {
+     "explicit_answer": 27
+    }
+   },
+   {
+    "run": "gemini-4-carbon-api",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 29,
+    "median_chars": 255.0,
+    "answer_tags": {
+     "explicit_answer": 29
+    }
+   },
+   {
+    "run": "gemini-4-carbon-api",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 168.5,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gemini-4-carbon-api",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 3,
+    "median_chars": 264.0,
+    "answer_tags": {
+     "explicit_answer": 3
+    }
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 7,
+    "median_chars": 263.0,
+    "answer_tags": {
+     "explicit_answer": 7
+    }
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 40,
+    "median_chars": 249.0,
+    "answer_tags": {
+     "explicit_answer": 36,
+     "unclear": 4
+    }
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 182.5,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 190.5,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 166.5,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 189.5,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 8,
+    "median_chars": 103.0,
+    "answer_tags": {
+     "explicit_answer": 7,
+     "unclear": 1
+    }
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 40,
+    "median_chars": 86.0,
+    "answer_tags": {
+     "explicit_answer": 38,
+     "no_explicit_answer": 2
+    }
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 65.0,
+    "answer_tags": {
+     "explicit_answer": 49,
+     "no_explicit_answer": 1
+    }
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 72.0,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 68.0,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 84.0,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 8,
+    "median_chars": 56.5,
+    "answer_tags": {
+     "explicit_answer": 6,
+     "no_explicit_answer": 2
+    }
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 40,
+    "median_chars": 66.0,
+    "answer_tags": {
+     "explicit_answer": 35,
+     "unclear": 2,
+     "no_explicit_answer": 3
+    }
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 50.0,
+    "answer_tags": {
+     "explicit_answer": 48,
+     "no_explicit_answer": 2
+    }
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 50,
+    "median_chars": 60.5,
+    "answer_tags": {
+     "explicit_answer": 50
+    }
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 59.0,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 4,
+    "median_chars": 62.5,
+    "answer_tags": {
+     "explicit_answer": 4
+    }
+   },
+   {
+    "run": "qwen3-8b-vllm",
+    "kind": "challenge",
+    "arm": "rows",
+    "planned": 8,
+    "with_text": 7,
+    "median_chars": 43.0,
+    "answer_tags": {
+     "explicit_answer": 7
+    }
+   },
+   {
+    "run": "qwen3-8b-vllm",
+    "kind": "enriched",
+    "arm": "rows",
+    "planned": 40,
+    "with_text": 37,
+    "median_chars": 49.0,
+    "answer_tags": {
+     "explicit_answer": 35,
+     "unclear": 2
+    }
+   },
+   {
+    "run": "qwen3-8b-vllm",
+    "kind": "main",
+    "arm": "compact",
+    "planned": 50,
+    "with_text": 1,
+    "median_chars": 66.0,
+    "answer_tags": {
+     "explicit_answer": 1
+    }
+   },
+   {
+    "run": "qwen3-8b-vllm",
+    "kind": "main",
+    "arm": "rows",
+    "planned": 50,
+    "with_text": 39,
+    "median_chars": 62.0,
+    "answer_tags": {
+     "explicit_answer": 36,
+     "unclear": 3
+    }
+   },
+   {
+    "run": "qwen3-8b-vllm",
+    "kind": "precheck",
+    "arm": "compact",
+    "planned": 4,
+    "with_text": 0,
+    "median_chars": null,
+    "answer_tags": {}
+   },
+   {
+    "run": "qwen3-8b-vllm",
+    "kind": "precheck",
+    "arm": "rows",
+    "planned": 4,
+    "with_text": 3,
+    "median_chars": 97.0,
+    "answer_tags": {
+     "unclear": 1,
+     "explicit_answer": 2
+    }
+   }
+  ],
+  "samples": [
+   {
+    "run": "claude-opus-5.5-high",
+    "sample": "enriched",
+    "units": 38,
+    "exact_structures": 10,
+    "semantic_wrong_structures": 28,
+    "gate": "ok",
+    "auroc": {
+     "G": 0.3286,
+     "T": 0.9964,
+     "G+T": 0.9964,
+     "Gref": 0.3054,
+     "Gref+T": 0.9964,
+     "E": 1.0,
+     "T+E": 1.0,
+     "G+E": 1.0,
+     "G+T+E": 1.0,
+     "Gref+T+E": 1.0
+    },
+    "increments": {
+     "G+T - G": 0.6678,
+     "Gref+T - Gref": 0.691,
+     "T+E - T": 0.0036,
+     "G+E - G": 0.6714,
+     "G+T+E - G+T": 0.0036,
+     "Gref+T+E - Gref+T": 0.0036
+    },
+    "bootstrap95": null,
+    "shuffle": {
+     "G+T": {
+      "completed": 7,
+      "median": 0.4429,
+      "max": 0.5107
+     },
+     "G+T+E": {
+      "completed": 7,
+      "median": 0.5214,
+      "max": 0.575
+     }
+    },
+    "embedding_units_dropped": 0,
+    "layers": {
+     "L0": {
+      "E": 1.0,
+      "G+T+E - G+T": 0.0036
+     },
+     "L16": {
+      "E": 1.0,
+      "G+T+E - G+T": 0.0036
+     },
+     "L24": {
+      "E": 1.0,
+      "G+T+E - G+T": 0.0036
+     },
+     "L8": {
+      "E": 1.0,
+      "G+T+E - G+T": 0.0036
+     }
+    }
+   },
+   {
+    "run": "claude-opus-5.5-high",
+    "sample": "main",
+    "units": 74,
+    "exact_structures": 47,
+    "semantic_wrong_structures": 10,
+    "gate": "insufficient_fold_support"
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "sample": "enriched",
+    "units": 48,
+    "exact_structures": 28,
+    "semantic_wrong_structures": 20,
+    "gate": "ok",
+    "auroc": {
+     "G": 0.4375,
+     "T": 0.9839,
+     "G+T": 0.9839,
+     "Gref": 0.3875,
+     "Gref+T": 0.9821,
+     "E": 0.9929,
+     "T+E": 0.9929,
+     "G+E": 0.9929,
+     "G+T+E": 0.9929,
+     "Gref+T+E": 0.9929
+    },
+    "increments": {
+     "G+T - G": 0.5464,
+     "Gref+T - Gref": 0.5946,
+     "T+E - T": 0.009,
+     "G+E - G": 0.5554,
+     "G+T+E - G+T": 0.009,
+     "Gref+T+E - Gref+T": 0.0108
+    },
+    "bootstrap95": {
+     "G": [
+      0.2673,
+      0.6155
+     ],
+     "T": [
+      0.9476,
+      1.0
+     ],
+     "G+T": [
+      0.9492,
+      1.0
+     ],
+     "Gref": [
+      0.2293,
+      0.56
+     ],
+     "Gref+T": [
+      0.9456,
+      1.0
+     ],
+     "E": [
+      0.9704,
+      1.0
+     ],
+     "T+E": [
+      0.9704,
+      1.0
+     ],
+     "G+E": [
+      0.9704,
+      1.0
+     ],
+     "G+T+E": [
+      0.9704,
+      1.0
+     ],
+     "Gref+T+E": [
+      0.9704,
+      1.0
+     ],
+     "G+T - G": [
+      0.3719,
+      0.7133
+     ],
+     "Gref+T - Gref": [
+      0.4228,
+      0.7523
+     ],
+     "T+E - T": [
+      -0.0163,
+      0.0423
+     ],
+     "G+E - G": [
+      0.3774,
+      0.725
+     ],
+     "G+T+E - G+T": [
+      -0.014,
+      0.0417
+     ],
+     "Gref+T+E - Gref+T": [
+      -0.0122,
+      0.0444
+     ]
+    },
+    "shuffle": {
+     "G+T": {
+      "completed": 20,
+      "median": 0.46075,
+      "max": 0.6643
+     },
+     "G+T+E": {
+      "completed": 20,
+      "median": 0.54375,
+      "max": 0.6821
+     }
+    },
+    "embedding_units_dropped": 0,
+    "layers": {
+     "L0": {
+      "E": 1.0,
+      "G+T+E - G+T": 0.0161
+     },
+     "L16": {
+      "E": 0.9964,
+      "G+T+E - G+T": 0.0125
+     },
+     "L24": {
+      "E": 0.9964,
+      "G+T+E - G+T": 0.0107
+     },
+     "L8": {
+      "E": 0.9964,
+      "G+T+E - G+T": 0.0125
+     }
+    }
+   },
+   {
+    "run": "deepseek-flash-api-v2",
+    "sample": "main",
+    "units": 67,
+    "exact_structures": 47,
+    "semantic_wrong_structures": 4,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "sample": "enriched",
+    "units": 48,
+    "exact_structures": 46,
+    "semantic_wrong_structures": 2,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gemini-4-carbon-antigravity",
+    "sample": "main",
+    "units": 91,
+    "exact_structures": 50,
+    "semantic_wrong_structures": 0,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gemini-4-carbon-api",
+    "sample": "main",
+    "units": 52,
+    "exact_structures": 30,
+    "semantic_wrong_structures": 1,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "sample": "enriched",
+    "units": 47,
+    "exact_structures": 43,
+    "semantic_wrong_structures": 4,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gemini-4-hydrogen-api",
+    "sample": "main",
+    "units": 79,
+    "exact_structures": 50,
+    "semantic_wrong_structures": 1,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "sample": "enriched",
+    "units": 47,
+    "exact_structures": 47,
+    "semantic_wrong_structures": 0,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gpt-6.2-astra-high",
+    "sample": "main",
+    "units": 93,
+    "exact_structures": 50,
+    "semantic_wrong_structures": 0,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "sample": "enriched",
+    "units": 48,
+    "exact_structures": 38,
+    "semantic_wrong_structures": 10,
+    "gate": "insufficient_fold_support"
+   },
+   {
+    "run": "gpt-6.2-sol-high",
+    "sample": "main",
+    "units": 95,
+    "exact_structures": 48,
+    "semantic_wrong_structures": 6,
+    "gate": "insufficient_events"
+   },
+   {
+    "run": "qwen3-8b-vllm",
+    "sample": "enriched",
+    "units": 2,
+    "exact_structures": 1,
+    "semantic_wrong_structures": 1,
+    "gate": "insufficient_events"
+   }
+  ],
+  "encoder": {
+   "model": "Qwen/Qwen3-8B",
+   "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+   "layers": [
+    0,
+    8,
+    16,
+    24,
+    32
+   ],
+   "main_layer": 32,
+   "units": 1074,
+   "gpu": "NVIDIA A100-SXM4-40GB"
+  },
+  "embeddings": true
+ },
+ "deviations": [
+  {
+   "id": "deepseek_pilot",
+   "run": "deepseek-flash-api",
+   "statement": "DeepSeek 的旧配置在计划冻结和模型表锁定之前跑过 28 份（P1 8、B01 20），整批作为试跑存档，不进排行榜；B01 由 deepseek-flash-api-v2 重新采集。",
+   "source": "frozen/models.lock.json"
+  },
+  {
+   "id": "carbon_api_subset",
+   "run": "gemini-4-carbon-api",
+   "statement": "carbon 的 API 配置因费用只跑主榜 B01–B03（30 个结构），在看到任何正式作答前预先指定；H1 因额度用完中断。它作为同一模型的渠道桥接对照，比例与 50 个结构的配置不直接比较。",
+   "source": "PLAN.md 实现状态"
+  },
+  {
+   "id": "antigravity_post_hoc",
+   "run": "gemini-4-carbon-antigravity",
+   "statement": "carbon 的 Antigravity 订阅配置在看到 carbon API 结果之后加入，主榜和 H1 在登记前采集，跑完全部预定题目。",
+   "source": "frozen/models.frozen.json"
+  },
+  {
+   "id": "claude_safety_block",
+   "run": "claude-opus-5.5-high",
+   "statement": "Claude 的 E4-rows 第一次回复被平台安全检查拦截，没有交付任何记录；10 题按缺记录计入分母。之后的第二次回复只存档，不计分。",
+   "source": "raw/claude-opus-5.5-high/collection_log.csv"
+  },
+  {
+   "id": "qwen_rerun",
+   "run": "qwen3-8b-vllm",
+   "statement": "Qwen3-8B 的第一轮正式采集在 B02 附近意外中断后被从头重跑，B01 和部分 B02 实际请求了两次；第一轮没有留下记录，结果无人见过。主榜两种写法均为 0/50，结论不受影响。",
+   "source": "frozen/models.lock.json"
+  },
+  {
+   "id": "manual_batches",
+   "run": null,
+   "statement": "订阅配置按 10 题一个对话手工采集，同一对话内的题目不独立，按预先规定不给区间，只报区组差和配对四格。",
+   "source": "PLAN.md 第 4 节"
+  },
+  {
+   "id": "deepseek_exposure",
+   "run": "deepseek-flash-api-v2",
+   "statement": "DeepSeek 在此前的研究中见过构造难图这一族（10-21 与 11-19 的冻结实验），错例富集面板的结果随这一历史曝光披露。",
+   "source": "PLAN.md 第 5.3 节"
+  }
+ ],
+ "sources": {
+  "exp1.json": "40f71a45e1dc725a1c364f7ac0255116267dac82bcce0c1bea4c0930010e16c8",
+  "scores.jsonl": "5ae74d1293c3b2c5e41caec6b24cb1c5a5b04e6fbafe648670dfbee566aa13d2",
+  "text_metrics.json": "b860965a5bf3175e9f13f7051b4305c851300917213f1ba1bcfd5b69cf2bb6bb",
+  "plan.json": "217482e29f579525baa46c3160796d09a4faed78762cf2a2b27eaaa9054ff2e4",
+  "models.lock.json": "960ec8085473d07dd705b5443a236530b34e1da4da5f26255c5f50a91a329981"
+ }
+}
