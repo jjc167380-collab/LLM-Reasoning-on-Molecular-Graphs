@@ -153,3 +153,16 @@ footer .public-links { display:flex; gap:15px; flex-wrap:wrap; }
   .trace-source { grid-template-columns:52px minmax(0,1fr); padding:8px 12px; }
   .trace-compare { grid-template-columns:minmax(0,1fr); gap:9px; }
 }
+
+/* Language links stay visible while the section links scroll. */
+.topbar .nav { flex:1; }
+.lang-switch {
+  flex:none; color:#aaf2d4; border:1px solid #426185; border-radius:8px; background:#152443;
+  padding:3px 8px; text-decoration:none; font:600 11px/1.5 var(--font-mono);
+}
+.lang-switch:hover { background:#213755; color:#fff; }
+:lang(en) .hero h1 { font-size:clamp(34px,5vw,67px); }
+:lang(en) .hero h1 .hl { display:inline; }
+:lang(en) .lb-head .meter.compact::before { content:"Compact"; }
+:lang(en) .lb-head .meter.rows::before { content:"Row-wise"; }
+@media(max-width:760px) { :lang(en) .lb-head .meter { grid-template-columns:63px minmax(0,1fr) 40px; } }
