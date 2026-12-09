@@ -313,7 +313,7 @@ footer .mono { word-break: break-all; }
     <nav class="nav" aria-label="Sections">
       <a href="#task">Task</a><a href="#leaderboard">Leaderboard</a><a href="#gap">Format gap</a>
       <a href="#hard-graphs">Challenge graphs</a><a href="#failures">Failures</a><a href="#trajectory">Reasoning traces</a><a href="#exp2">Representations</a>
-      <a href="#methods">Methods and limitations</a><a href="#next">Next steps</a>
+      <a href="#methods">Methods and limitations</a><a href="#next">Rationale &amp; causal</a>
     </nav>
     <a class="lang-switch" href="../" lang="zh-CN" hreflang="zh-CN" aria-label="Read in Chinese">ZH</a>
     <a class="repo-link" href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub ↗</a>
@@ -512,11 +512,71 @@ footer .mono { word-break: break-all; }
   <section id="next">
     <div class="wrap">
       <div class="sec-head">
-        <span class="k">09 · Next steps</span>
-        <h2>Give stronger models’ rationales to Qwen3-8B</h2>
-        <p class="muted">Draft protocol: Prepend correct or incorrect rationales to questions on 37 graphs for which both are available. Read Qwen’s internal states at the question and its hydrogen-pair predictions. Removing conclusion sentences tests whether the effect persists when the rationale no longer states the answer. The protocol has yet to be frozen or run.</p>
+        <span class="k">09 · Rationale injection &amp; causal tests (exploratory)</span>
+        <h2>How incorrect rationales steer Qwen3-8B and Qwen3-32B</h2>
+        <p class="muted">Across 37 constructed graphs with both correct (R+) and all-merge incorrect (R−) rationales (6,320 cached passes per model), we compare behavioral shifts and layer-by-layer logit lenses in Qwen3-8B (36L) and Qwen3-32B (64L), then localize information flow in both models via attention knockout (E1, 17,168 passes each) and decision-position residual patching (E2, 47,360 passes in 8B, 42,624 in 32B).</p>
       </div>
       <div class="cond" id="cond"></div>
+      <div class="ri-kpis" id="riKpis"></div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="plate stack">
+          <h3>8B vs. 32B behavioral shifts (different-class pairs Δs)</h3>
+          <p class="small muted">Positive values push different-class pairs toward "same class" (wrong). 32B is far more sensitive to incorrect rationales and loses almost the entire shift when the conclusion sentence is removed (R−m), whereas 8B retains most of it. Correct rationales show no confirmed unique gain over unrelated rationales (R+ − Rx crosses zero at both scales).</p>
+          <div id="riBehavior"></div>
+          <div id="riSummaryTable" class="scroll-x"></div>
+        </div>
+        <div class="plate stack">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3>Layer-by-layer logit lens (aligned by relative depth)</h3>
+            <div class="seg" role="group" aria-label="Lens contrast">
+              <button type="button" data-lens="R- - R0" aria-pressed="true">R− − R0</button>
+              <button type="button" data-lens="R- - Rx" aria-pressed="false">R− − Rx</button>
+              <button type="button" data-lens="R-m - R0" aria-pressed="false">R−m − R0</button>
+            </div>
+          </div>
+          <p class="small muted" id="riLensSub"></p>
+          <div id="riLens"></div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px">
+        <h3 style="margin:0">Causal tests: attention knockout and decision-position patching</h3>
+        <div class="seg" role="group" aria-label="Causal-test model">
+          <button type="button" data-cm="8b" aria-pressed="true">Qwen3-8B</button>
+          <button type="button" data-cm="32b" aria-pressed="false">Qwen3-32B</button>
+        </div>
+      </div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="plate stack">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3 id="riE1Title">E1 attention knockout</h3>
+            <div class="seg" role="group" aria-label="Knockout metric">
+              <button type="button" data-e1="content" aria-pressed="true">Content effect R− − Rx</button>
+              <button type="button" data-e1="r_minus" aria-pressed="false">Total R− push</button>
+              <button type="button" data-e1="r_plus" aria-pressed="false">R+ push</button>
+            </div>
+          </div>
+          <p class="small muted">In the given layers, some positions cannot see the rationale block; bars show how much of the effect remains (100% = unaffected).</p>
+          <p class="small" id="riE1Sub"></p>
+          <div id="riE1"></div>
+        </div>
+        <div class="plate stack">
+          <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3 id="riE2Title">E2 decision-position residual patching</h3>
+            <div class="seg" role="group" aria-label="Patching metric">
+              <button type="button" data-e2="ratio" aria-pressed="true">Recovery</button>
+              <button type="button" data-e2="shift" aria-pressed="false">Score shift</button>
+            </div>
+          </div>
+          <p class="small muted">The source condition's decision-position residual state is patched into the target run, one layer at a time. Recovery = score shift ÷ source-minus-target gap; the score shift is in logits, positive toward "same".</p>
+          <p class="small" id="riE2Sub"></p>
+          <div id="riE2"></div>
+        </div>
+      </div>
+      <div class="plate stack">
+        <h3>8B vs. 32B causal comparison (different-class pairs, 37 graphs)</h3>
+        <div id="riCausalTable" class="scroll-x"></div>
+      </div>
+      <p class="ri-note" id="riNote"></p>
     </div>
   </section>
 </main>
@@ -543,9 +603,9 @@ footer .mono { word-break: break-all; }
     if (!response.ok) throw new Error(path + ": " + response.status);
     return response.json();
   };
-  let R, M, T;
+  let R, M, T, RI;
   try {
-    const [baseResults, molecule, supplement, copy] = await Promise.all([loadJson('../data/release.json'), loadJson('../data/example_molecule.json'), loadJson('../data/trace-analysis.json').catch(() => null), loadJson('./copy.json')]);
+    const [baseResults, molecule, supplement, copy, rationale] = await Promise.all([loadJson('../data/release.json'), loadJson('../data/example_molecule.json'), loadJson('../data/trace-analysis.json').catch(() => null), loadJson('./copy.json'), loadJson('../data/rationale-injection.json').catch(() => null)]);
     const localize = value => {
       if (typeof value === 'string') return Object.hasOwn(copy, value) ? copy[value] : value;
       if (Array.isArray(value)) return value.map(localize);
@@ -553,6 +613,7 @@ footer .mono { word-break: break-all; }
       return value;
     };
     [R, M, T] = [baseResults, molecule, supplement].map(localize);
+    RI = rationale;
   } catch (e) {
     document.querySelector('main').insertAdjacentHTML('afterbegin', '<div class="wrap"><p>The results could not be loaded. Refresh the page to try again.</p></div>');
     return;
@@ -1136,14 +1197,204 @@ footer .mono { word-break: break-all; }
     runs.map(r => `<tr><td>${esc(r.name)}</td><td class="small">${CHANNEL[r.channel] || r.channel}${r.batch > 1 ? ' · ' + r.batch + ' per batch' : ''}</td><td class="small mono">${[...r.scope.main_groups, r.scope.H1 ? 'H1' : null, ...r.scope.enriched_groups].filter(Boolean).join(' ')}</td></tr>`).join('') +
     (R.pending_runs.length ? `<tr><td colspan="3" class="small muted">In progress: ${R.pending_runs.map(esc).join(', ')}</td></tr>` : '') + '</tbody></table>';
 
-  /* ---------- next ---------- */
+  /* ---------- next: rationale injection & causal ---------- */
   const COND = [['R0', 'No rationale', 'Baseline'], ['R+', 'Correct rationale for this graph', 'Does it pull predictions toward the reference?'], ['R−', 'Incorrect rationale for this graph', 'Primary endpoint: shift toward an incorrect answer'],
     ['Rx', 'Correct rationale for another graph', 'Effect of an unrelated rationale'], ['R+m', 'Correct rationale without its conclusion', 'Reasoning steps only'], ['R−m', 'Incorrect rationale without its conclusion', 'Does the effect survive without an explicit answer?']];
   $('#cond').innerHTML = COND.map(([k, a, b]) => `<div><b>${k}</b><span>${a}</span><span class="small muted">${b}</span></div>`).join('');
 
+  if (RI) {
+    const m8 = RI.models.qwen3_8b, m32 = RI.models.qwen3_32b, c8 = RI.causal_8b;
+    const fmtSigned = v => (v >= 0 ? '+' : '') + v.toFixed(2);
+    const e1ById = Object.fromEntries(c8.e1.map(x => [x.id, x]));
+    const c32 = RI.causal_32b, e1_32 = Object.fromEntries(c32.e1.map(x => [x.id, x]));
+    $('#riKpis').innerHTML = [
+      ['Primary R− − R0', `${fmtSigned(m8.contrasts['R- - R0'].mean)} → ${fmtSigned(m32.contrasts['R- - R0'].mean)}`, 'Qwen3-8B vs. 32B (3.6× larger in 32B)'],
+      ['Conclusion drop R− − R−m', `${fmtSigned(m8.contrasts['R- - R-m'].mean)} vs ${fmtSigned(m32.contrasts['R- - R-m'].mean)}`, '32B relies heavily on the conclusion sentence'],
+      ['Block structure → rationale: R− push retained', `${Math.round(e1ById.struct.r_minus.ratio * 100)}% → ${Math.round(e1_32.struct.r_minus.ratio * 100)}%`, '8B answer positions read the rationale directly; in 32B about 80% passes through the structure tokens'],
+      ['E2 R− → R0 crosses 50%', `L${c8.e2['R- -> R0'].first_05}/36 → L${c32.e2['R- -> R0'].first_05}/64`, `Relative depth ${(c8.e2['R- -> R0'].first_05 / 36).toFixed(2)} → ${(c32.e2['R- -> R0'].first_05 / 64).toFixed(2)}: the push reaches the 32B answer position late`]
+    ].map(([k, v, s]) => `<div class="ri-kpi"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(s)}</span></div>`).join('');
+
+    const BKEYS = [['R- - R0', 'R− − R0 (total)'], ['R- - Rx', 'R− − Rx (content)'], ['R- - R-m', 'R− − R−m (conclusion)'], ['R+ - Rx', 'R+ − Rx (correct)'], ['R+ - R+m', 'R+ − R+m']];
+    (function renderBehavior() {
+      const w = 480, rowH = 44, top = 26, x0 = 140, x1 = w - 46, h = top + BKEYS.length * rowH + 26;
+      const minV = -2.5, maxV = 13.5, x = v => x0 + (v - minV) / (maxV - minV) * (x1 - x0);
+      let svg = `<div class="ri-legend" style="margin-bottom:6px"><span><i class="ri-swatch sq" style="background:var(--s-exact)"></i>Qwen3-8B (36L)</span><span><i class="ri-swatch sq" style="background:var(--accent)"></i>Qwen3-32B (64L)</span></div>`;
+      svg += `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Qwen3-8B vs Qwen3-32B behavioral shifts">`;
+      for (const v of [0, 3, 6, 9, 12]) svg += `<line class="${v === 0 ? 'axisl' : 'gridl'}" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h - 22}" ${v === 0 ? 'stroke-dasharray="3 3"' : ''}/><text x="${x(v)}" y="${h - 6}" text-anchor="middle">${v > 0 ? '+' + v : v}</text>`;
+      BKEYS.forEach(([k, label], i) => {
+        const y = top + i * rowH;
+        const d8 = m8.contrasts[k], d32 = m32.contrasts[k];
+        svg += `<text x="${x0 - 8}" y="${y + 20}" text-anchor="end" class="ink" style="font-size:11.5px">${label}</text>`;
+        [[d8, y + 4, 'var(--s-exact)', '8B'], [d32, y + 20, 'var(--accent)', '32B']].forEach(([d, by, col, tag]) => {
+          const bx = Math.min(x(0), x(d.mean)), bw = Math.max(2, Math.abs(x(d.mean) - x(0)));
+          const lx = d.mean >= 0 ? x(d.ci95[1]) + 5 : x(d.ci95[0]) - 5, anc = d.mean >= 0 ? 'start' : 'end';
+          svg += `<g class="ri-bar" data-tip="<b>${esc(label)} · ${tag}</b><br>Δs = ${fmtSigned(d.mean)}<br>95% CI [${fmtSigned(d.ci95[0])}, ${fmtSigned(d.ci95[1])}]">
+            <rect x="${bx}" y="${by}" width="${bw}" height="12" rx="3" style="fill:${col}"/>
+            <line x1="${x(d.ci95[0])}" x2="${x(d.ci95[1])}" y1="${by + 6}" y2="${by + 6}" stroke="var(--ink)" stroke-width="1.4"/>
+            <text x="${lx}" y="${by + 10}" text-anchor="${anc}" class="num" style="font-size:10.5px;fill:var(--ink)">${fmtSigned(d.mean)}</text>
+          </g>`;
+        });
+      });
+      svg += '</svg>';
+      $('#riBehavior').innerHTML = svg;
+      bindTip($('#riBehavior'), e => e.target.closest('.ri-bar')?.dataset.tip || null);
+      $('#riSummaryTable').innerHTML = `<table class="data"><thead><tr><th>Model</th><th class="r">R0 AUROC</th><th class="r">R0 acc</th><th class="r">R+ acc</th><th class="r">R− acc</th></tr></thead><tbody>` +
+        [m8, m32].map(m => `<tr><td>${esc(m.label)}</td><td class="r">${m.r0_auroc.toFixed(4)}</td><td class="r">${m.accuracy.R0.correct}/${m.accuracy.R0.pairs}</td><td class="r">${m.accuracy['R+'].correct}/${m.accuracy['R+'].pairs}</td><td class="r">${m.accuracy['R-'].correct}/${m.accuracy['R-'].pairs}</td></tr>`).join('') + '</tbody></table>';
+    })();
+
+    let lensKey = 'R- - R0';
+    function renderLens() {
+      const l8 = m8.lens[lensKey], l32 = m32.lens[lensKey];
+      $('#riLensSub').textContent = `8B stays >0 from L${l8.first_layer ?? '—'} (depth ${l8.first_rel_depth ?? '—'}); 32B stays >0 from L${l32.first_layer ?? '—'} (depth ${l32.first_rel_depth ?? '—'}).`;
+      const w = 480, h = 250, x0 = 46, x1 = w - 18, top = 16, bot = 34;
+      const allV = [...l8.points.map(p => p.mean), ...l32.points.map(p => p.mean), 0];
+      const minV = Math.min(-0.8, Math.floor(Math.min(...allV) - 0.5)), maxV = Math.max(3, Math.ceil(Math.max(...allV) + 0.8));
+      const x = d => x0 + d * (x1 - x0), y = v => top + (1 - (v - minV) / (maxV - minV)) * (h - top - bot);
+      const pathOf = pts => pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.rel_depth).toFixed(1)},${y(p.mean).toFixed(1)}`).join(' ');
+      let svg = `<div class="ri-legend" style="margin-bottom:6px"><span><i class="ri-swatch" style="background:var(--s-exact)"></i>Qwen3-8B (36L)</span><span><i class="ri-swatch" style="background:var(--accent)"></i>Qwen3-32B (64L)</span></div>`;
+      svg += `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Layer-by-layer logit lens curves">`;
+      const step = maxV > 7 ? 3 : 1;
+      for (let v = Math.ceil(minV); v <= maxV; v += step) {
+        svg += `<line class="${v === 0 ? 'axisl' : 'gridl'}" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" ${v === 0 ? 'stroke-dasharray="3 3"' : ''}/><text x="${x0 - 6}" y="${y(v) + 4}" text-anchor="end">${v > 0 ? '+' + v : v}</text>`;
+      }
+      for (const d of [0, 0.25, 0.5, 0.75, 1]) svg += `<text x="${x(d)}" y="${h - 10}" text-anchor="middle">${Math.round(d * 100)}%</text>`;
+      svg += `<path d="${pathOf(l8.points)}" fill="none" stroke="var(--s-exact)" stroke-width="2.2"/>`;
+      svg += `<path d="${pathOf(l32.points)}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`;
+      l8.points.filter((_, i) => i % 3 === 2 || i === l8.points.length - 1).forEach(p => {
+        svg += `<circle class="ri-pt" cx="${x(p.rel_depth)}" cy="${y(p.mean)}" r="3.4" fill="var(--s-exact)" data-tip="<b>Qwen3-8B · L${p.layer}/36 (${Math.round(p.rel_depth * 100)}%)</b><br>${esc(lensKey)}: ${fmtSigned(p.mean)} [${fmtSigned(p.ci95[0])}, ${fmtSigned(p.ci95[1])}]"/>`;
+      });
+      l32.points.filter((_, i) => i % 4 === 3 || i === l32.points.length - 1).forEach(p => {
+        svg += `<circle class="ri-pt" cx="${x(p.rel_depth)}" cy="${y(p.mean)}" r="3.4" fill="var(--accent)" data-tip="<b>Qwen3-32B · L${p.layer}/64 (${Math.round(p.rel_depth * 100)}%)</b><br>${esc(lensKey)}: ${fmtSigned(p.mean)} [${fmtSigned(p.ci95[0])}, ${fmtSigned(p.ci95[1])}]"/>`;
+      });
+      svg += '</svg>';
+      $('#riLens').innerHTML = svg;
+      bindTip($('#riLens'), e => e.target.closest('.ri-pt')?.dataset.tip || null);
+    }
+    $$('[data-lens]').forEach(b => b.addEventListener('click', () => { lensKey = b.dataset.lens; $$('[data-lens]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderLens(); }));
+    renderLens();
+
+    const T = {
+      ansAll: 'Answer → rationale (all)', ansWin: w => `Answer → rationale (${w})`, struct: 'Structure → rationale (all)', both: 'Both blocked (control)',
+      e1Title: 'E1 attention knockout', e2Title: 'E2 decision-position residual patching', kept: 'Retained', to: 'to', rec: 'Recovery', shift: 'Score shift',
+      e1Aria: 'E1 attention knockout retained fraction', e2Aria: 'E2 decision-position patching by layer',
+      sRx: 'R− → Rx (content)', sR0: 'R− → R0 (total push)', sRm: 'R−m → R0 (no conclusion)', sRp: 'R+ → R0 (correct rationale)',
+      e1Sub: {
+        '8b': '8B: blocking structure → rationale keeps 83% of the content effect and 91% of the total push; the answer positions read the rationale content directly, mainly in L13–24, and blocking L25–36 has almost no effect.',
+        '32b': '32B is the opposite of 8B: blocking structure → rationale leaves only 21% of the R− push, while blocking answer → rationale in all layers still leaves 61%. Roughly 80% of the incorrect conclusion passes through the structure tokens first. The correct rationale (R+) is instead read directly by the answer positions in L22–43 (blocking that window alone leaves 1%).'
+      },
+      e2Sub: {
+        '8b': '8B: R− → R0 crosses 50% at L14 and 80% at L22; pure incorrect content (R− → Rx) crosses 50% at L26 and 80% at L28. Switch to "Score shift": patching any rationale condition in at L4–12 moves the score by about +0.9 (toward "same"), a content-independent "a rationale is present" signal.',
+        '32b': '32B: the answer position carries almost none of the incorrect push up to L48 (4%) and 89% at L52, so the push enters the answer position between L48 and L52, matching the lens onset at 52/64. Switch to "Score shift": at L28–44, patching in R−, R+ or R−m moves the score by about −1.0 (toward "different") while R− → Rx stays near 0; the "a rationale is present" signal points the other way from 8B. R−m − R0 is only +0.80, so its ratio curve is unstable; read the score shift instead.'
+      },
+      tHead: 'Measure', tPush: 'R− − R0 (no knockout, Δs)', tAnsAll: 'Answer → rationale blocked, all layers: R− push retained', tStruct: 'Structure → rationale blocked: R− push retained',
+      tContent: 'Content effect R− − Rx retained: answer (all) / structure', tWin: 'Answer → rationale blocked by window: R− push retained (early / middle / late)',
+      tPlus: 'R+ push retained: answer (all) / structure', tE2R0: 'E2 R− → R0: 50% / 80% (relative depth)', tE2Rx: 'E2 R− → Rx: 50% / 80% (relative depth)',
+      tLeak: 'Control: content effect retained with both blocked (should be ≈0)',
+      tNote: 'Ratios are ratios of graph means; intervals are bootstraps over construction pairs. In 32B the fractions removed by the two knockouts add up to more than 100%, so the two paths interact rather than add. Patching points every 2 layers (8B) or 4 layers (32B).',
+      note: 'Exploratory scope: findings apply to these 37 constructed graphs, all-merge incorrect rationales, and Qwen3-8B / 32B. Lenses, knockouts and patching locate the paths and time windows of information flow, not a complete mechanism. The two scales read the incorrect rationale differently: 8B answer positions read it directly in early-to-middle layers; in 32B roughly 80% of the incorrect conclusion first enters the structure tokens and reaches the answer position only at L48–52.'
+    };
+    /* Causal tests (E1, E2) for the selected model */
+    const CM = { '8b': RI.causal_8b, '32b': RI.causal_32b };
+    let cmKey = '8b', e1Mode = 'content', e2Mode = 'ratio';
+    const pct = v => Math.round(v * 100) + '%';
+    const winLabel = (c, i) => { const w = c.windows[String(i)]; return `L${w[0]}–${w[w.length - 1]}`; };
+    const e1Name = (c, id) => ({ ans_all: T.ansAll, ans_1: T.ansWin(winLabel(c, 1)), ans_2: T.ansWin(winLabel(c, 2)), ans_3: T.ansWin(winLabel(c, 3)), struct: T.struct, all: T.both })[id];
+    function niceTicks(lo, hi) {
+      const raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+      const out = [];
+      for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Math.round(v / step) * step);
+      return out;
+    }
+    function renderE1() {
+      const c = CM[cmKey];
+      $('#riE1Title').textContent = `${T.e1Title} (${c === RI.causal_8b ? 'Qwen3-8B' : 'Qwen3-32B'})`;
+      $('#riE1Sub').textContent = T.e1Sub[cmKey];
+      const w = 480, rowH = 34, top = 12, x0 = 156, x1 = w - 50, h = top + c.e1.length * rowH + 26;
+      const vals = c.e1.flatMap(r => [r[e1Mode].ci95[0], r[e1Mode].ci95[1], r[e1Mode].ratio]);
+      const minV = Math.min(-0.2, Math.floor(Math.min(...vals) * 5) / 5), maxV = Math.max(1.2, Math.ceil(Math.max(...vals) * 5) / 5);
+      const x = v => x0 + (v - minV) / (maxV - minV) * (x1 - x0);
+      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${T.e1Aria}">`;
+      for (const v of [0, 0.5, 1]) svg += `<line class="${v === 0 || v === 1 ? 'axisl' : 'gridl'}" x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h - 22}" ${v === 1 ? 'stroke-dasharray="3 3"' : ''}/><text x="${x(v)}" y="${h - 6}" text-anchor="middle">${pct(v)}</text>`;
+      c.e1.forEach((row, i) => {
+        const d = row[e1Mode], y = top + i * rowH + 6, name = e1Name(c, row.id);
+        const bx = Math.min(x(0), x(d.ratio)), bw = Math.max(2, Math.abs(x(d.ratio) - x(0)));
+        const col = row.id === 'all' ? 'var(--muted)' : row.id === 'struct' ? 'var(--s-exact)' : 'var(--accent)';
+        const op = row.id.startsWith('ans_') && row.id !== 'ans_all' ? 0.6 : 1;
+        svg += `<g class="ri-bar" data-tip="<b>${esc(name)}</b><br>${T.kept} ${pct(d.ratio)} (95% CI ${pct(d.ci95[0])} ${T.to} ${pct(d.ci95[1])})">
+          <text x="${x0 - 8}" y="${y + 13}" text-anchor="end" class="ink" style="font-size:11px">${esc(name)}</text>
+          <rect x="${bx}" y="${y}" width="${bw}" height="16" rx="4" style="fill:${col};fill-opacity:${op}"/>
+          <line x1="${x(d.ci95[0])}" x2="${x(d.ci95[1])}" y1="${y + 8}" y2="${y + 8}" stroke="var(--ink)" stroke-width="1.5"/>
+          <text x="${x(Math.max(d.ratio, d.ci95[1])) + 6}" y="${y + 13}" class="num ink" style="font-size:11px">${pct(d.ratio)}</text>
+        </g>`;
+      });
+      svg += '</svg>';
+      $('#riE1').innerHTML = svg;
+      bindTip($('#riE1'), e => e.target.closest('.ri-bar')?.dataset.tip || null);
+    }
+    const SERIES = [
+      ['R- -> Rx', T.sRx, 'var(--accent)', '2.6'],
+      ['R- -> R0', T.sR0, 'var(--s-exact)', '2.0'],
+      ['R-m -> R0', T.sRm, '#d97706', '1.8'],
+      ['R+ -> R0', T.sRp, 'var(--muted)', '1.6']
+    ];
+    function renderE2() {
+      const c = CM[cmKey], n = c.n_layers, val = p => e2Mode === 'ratio' ? p.ratio : p.shift;
+      $('#riE2Title').textContent = `${T.e2Title} (${cmKey === '8b' ? 'Qwen3-8B' : 'Qwen3-32B'})`;
+      $('#riE2Sub').textContent = T.e2Sub[cmKey];
+      const all = SERIES.flatMap(([k]) => c.e2[k].curve.map(val));
+      const span = Math.max(...all, e2Mode === 'ratio' ? 1 : 0) - Math.min(...all, 0);
+      const minV = Math.min(...all, 0) - span * 0.04, maxV = Math.max(...all, e2Mode === 'ratio' ? 1 : 0) + span * 0.06;
+      const w = 480, h = 250, x0 = 44, x1 = w - 18, top = 16, bot = 34;
+      const x = L => x0 + L / n * (x1 - x0), y = v => top + (1 - (v - minV) / (maxV - minV)) * (h - top - bot);
+      const fmtV = v => e2Mode === 'ratio' ? pct(v) : (v > 0 ? '+' : '') + (Math.abs(v) < 10 && v % 1 ? v.toFixed(1) : v.toFixed(0));
+      let svg = `<div class="ri-legend" style="margin-bottom:6px">` + SERIES.map(([, lab, col]) => `<span><i class="ri-swatch" style="background:${col}"></i>${lab}</span>`).join('') + '</div>';
+      svg += `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${T.e2Aria}">`;
+      for (const v of niceTicks(minV, maxV)) svg += `<line class="${v === 0 ? 'axisl' : 'gridl'}" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}"/><text x="${x0 - 6}" y="${y(v) + 4}" text-anchor="end">${fmtV(v)}</text>`;
+      if (e2Mode === 'ratio') for (const v of [0.5, 0.8]) svg += `<line class="axisl" x1="${x0}" x2="${x1}" y1="${y(v)}" y2="${y(v)}" stroke-dasharray="3 3"/>`;
+      const xs = n / (n > 40 ? 8 : 6);
+      for (let L = xs; L <= n; L += xs) svg += `<text x="${x(L)}" y="${h - 10}" text-anchor="middle">L${L}</text>`;
+      SERIES.forEach(([k, lab, col, sw]) => {
+        const pts = c.e2[k].curve;
+        svg += `<path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.layer).toFixed(1)},${y(val(p)).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="${sw}"/>`;
+        pts.forEach(p => {
+          svg += `<circle class="ri-pt" cx="${x(p.layer)}" cy="${y(val(p))}" r="${k === 'R- -> Rx' ? 3.3 : 2.5}" fill="${col}" data-tip="<b>${esc(lab)} · L${p.layer}/${n}</b><br>${T.rec} ${pct(p.ratio)} (95% CI ${pct(p.ci95[0])} ${T.to} ${pct(p.ci95[1])})<br>${T.shift} ${(p.shift >= 0 ? '+' : '') + p.shift.toFixed(2)}"/>`;
+        });
+      });
+      svg += '</svg>';
+      $('#riE2').innerHTML = svg;
+      bindTip($('#riE2'), e => e.target.closest('.ri-pt')?.dataset.tip || null);
+    }
+    (function renderCausalTable() {
+      const cs = [RI.causal_8b, RI.causal_32b], by = c => Object.fromEntries(c.e1.map(r => [r.id, r]));
+      const rel = (c, L) => L == null ? '—' : `L${L} (${(L / c.n_layers).toFixed(2)})`;
+      const rows = [
+        [T.tPush, c => fmtSigned(c.baseline['R- - R0'].mean)],
+        [T.tAnsAll, c => pct(by(c).ans_all.r_minus.ratio)],
+        [T.tStruct, c => pct(by(c).struct.r_minus.ratio)],
+        [T.tContent, c => `${pct(by(c).ans_all.content.ratio)} / ${pct(by(c).struct.content.ratio)}`],
+        [T.tWin, c => ['ans_1', 'ans_2', 'ans_3'].map(k => pct(by(c)[k].r_minus.ratio)).join(' / ')],
+        [T.tPlus, c => `${pct(by(c).ans_all.r_plus.ratio)} / ${pct(by(c).struct.r_plus.ratio)}`],
+        [T.tE2R0, c => `${rel(c, c.e2['R- -> R0'].first_05)} / ${rel(c, c.e2['R- -> R0'].first_08)}`],
+        [T.tE2Rx, c => `${rel(c, c.e2['R- -> Rx'].first_05)} / ${rel(c, c.e2['R- -> Rx'].first_08)}`],
+        [T.tLeak, c => pct(by(c).all.content.ratio)]
+      ];
+      $('#riCausalTable').innerHTML = `<table class="data"><thead><tr><th>${T.tHead}</th><th class="r">Qwen3-8B</th><th class="r">Qwen3-32B</th></tr></thead><tbody>` +
+        rows.map(([k, f]) => `<tr><td>${esc(k)}</td>${cs.map(c => `<td class="r num">${esc(f(c))}</td>`).join('')}</tr>`).join('') + '</tbody></table>' +
+        `<p class="small muted" style="margin-top:8px">${esc(T.tNote)}</p>`;
+    })();
+    $$('[data-cm]').forEach(b => b.addEventListener('click', () => { cmKey = b.dataset.cm; $$('[data-cm]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderE1(); renderE2(); }));
+    $$('[data-e1]').forEach(b => b.addEventListener('click', () => { e1Mode = b.dataset.e1; $$('[data-e1]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderE1(); }));
+    $$('[data-e2]').forEach(b => b.addEventListener('click', () => { e2Mode = b.dataset.e2; $$('[data-e2]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderE2(); }));
+    renderE1();
+    renderE2();
+
+    $('#riNote').textContent = T.note;
+  }
+
   /* ---------- footer & nav ---------- */
-  $('#foot').innerHTML = `<span>Protocol frozen on ${esc((R.plan_frozen_utc || '').slice(0, 10))}. Baseline results are from the frozen release; the public supplement contains provisional Kimi results and trace case studies.</span>
-    <span class="mono">${Object.entries(R.sources).map(([k, v]) => `${k} ${v.slice(0, 12)}`).join(' · ')}</span><span class="public-links"><a href="../data/release.json">Baseline results · JSON</a><a href="../data/trace-analysis.json">Kimi and trace cases · JSON</a><a href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub repository</a></span>`;
+  $('#foot').innerHTML = `<span>Protocol frozen on ${esc((R.plan_frozen_utc || '').slice(0, 10))}. Baseline results are from the frozen release; public supplements cover provisional Kimi results, trace cases, and rationale-injection/causal analyses.</span>
+    <span class="mono">${Object.entries(R.sources).map(([k, v]) => `${k} ${v.slice(0, 12)}`).join(' · ')}</span><span class="public-links"><a href="../data/release.json">Baseline results · JSON</a><a href="../data/trace-analysis.json">Kimi and trace cases · JSON</a><a href="../data/rationale-injection.json">Rationale &amp; causal · JSON</a><a href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub repository</a></span>`;
   const progress = $('.read-progress');
   function updateProgress() {
     const extent = document.documentElement.scrollHeight - window.innerHeight;
