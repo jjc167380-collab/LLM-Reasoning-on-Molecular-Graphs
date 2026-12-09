@@ -296,7 +296,7 @@ footer .mono { word-break: break-all; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-<link rel="stylesheet" href="./theme.css?v=3">
+<link rel="stylesheet" href="./theme.css?v=4">
 <link rel="alternate" hreflang="en" href="./en/">
 </head>
 <body>
@@ -307,7 +307,7 @@ footer .mono { word-break: break-all; }
     <nav class="nav" aria-label="章节">
       <a href="#task">题目</a><a href="#leaderboard">排行榜</a><a href="#gap">差距</a>
       <a href="#hard-graphs">难图</a><a href="#failures">失败</a><a href="#trajectory">推理轨迹</a><a href="#exp2">表征</a>
-      <a href="#methods">方法与局限</a><a href="#next">理由注入与因果</a>
+      <a href="#methods">方法与局限</a><a href="#next">理由注入与因果</a><a href="#takeaways">关键结论</a>
     </nav>
     <a class="lang-switch" href="./en/" lang="en" hreflang="en" aria-label="Read in English">EN</a>
     <a class="repo-link" href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub ↗</a>
@@ -571,6 +571,59 @@ footer .mono { word-break: break-all; }
         <div id="riCausalTable" class="scroll-x"></div>
       </div>
       <p class="ri-note" id="riNote"></p>
+    </div>
+  </section>
+
+  <section id="takeaways">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">10 · 关键结论与洞察汇总</span>
+        <h2>从输出接口到内部信息流：五条核心发现</h2>
+        <p class="muted">把行为评测、难图干预、事后文本表征与 8B/32B 因果检验串联起来，区分「写不出来」「推错了」与「怎么被带偏」。</p>
+      </div>
+      <div class="takeaways-grid">
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 01 · 输出接口效应</span>
+            <span class="badge">跨模型确认 · +12 至 +62 pp</span>
+          </div>
+          <h3>把「会不会推理」和「能不能写出来」分开</h3>
+          <p>在 50 主结构上，<strong>所有能有效作答的模型均为分行优于紧凑</strong>（单模型三因素八条件消融中，仅改分行即带来 <strong>+61.25 pp</strong>，Holm p = 4.78×10⁻²⁸），且氢数越多差距越大。轨迹案例（如 DeepSeek B01-02 多写 1 个 0）证实紧凑失分主要来自长位串序列化与位宽瓶颈，而非推理能力变化。</p>
+        </article>
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 02 · 构造难图失效</span>
+            <span class="badge">行为分化 · 8/8 全对 vs 8/8 全并</span>
+          </div>
+          <h3>强模型在 1-WL 不可分图上出现「自洽却错误」的过度合并</h3>
+          <p>在局部邻域相同、全局不等价的构造难图（H1）上，模型两极分化：GPT-6.2 Astra 与 Gemini-4-Carbon <strong>8/8 全对</strong>，Claude Opus 5.5 与 GPT-6.2 Sol <strong>8/8 自洽全并</strong>，DeepSeek 5/8 全并，Kimi 呈反向（4 难图全对、4 对照全错）。分步替换定位首个可观察偏差在逐对判断，但归类交付本身亦会独立出错。</p>
+        </article>
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 03 · 静态表征的局限</span>
+            <span class="badge">方法学排雷 · Exp2 &amp; 探针 HOLD</span>
+          </div>
+          <h3>事后说明主要是答案复述，静态探针不能直接当作机制证据</h3>
+          <p>Exp2 中纯字面特征 T（6 个统计量 + 2–4 字 TF-IDF）即达 AUROC <strong>0.984–0.996</strong>，L0 词面嵌入单独达 <strong>1.000</strong>，Qwen3-8B 嵌入 E 相对 G+T 无显著增量；32B 查询前激活探针（0.892）低于纯输入基线（0.979）且一致重编号后跌至 0.594（判 <strong>HOLD</strong>）。被动读静态向量无法把答案复述或表面线索与抽象推理分开。</p>
+        </article>
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 04 · 理由注入规模分化</span>
+            <span class="badge">探索性 · 37 构造图 × 6,320 前向</span>
+          </div>
+          <h3>32B 被错误理由带偏远强于 8B，且几乎全靠显式结论句</h3>
+          <p>正确理由相对无关理由（R+ − Rx）在两规模均跨零；错误全并理由 R− 在 32B 上的推动是 8B 的 <strong>3.6 倍</strong>（R− − R0：<strong>+9.489</strong> vs +2.639；净内容 R− − Rx：<strong>+11.150</strong> vs +1.606）。删去显式结论句（R−m）后，<strong>32B 失去约 92% 推动</strong>（仅剩 +0.794），而 8B 仍保留大部分推动（+2.244）。</p>
+        </article>
+        <article class="takeaway-card wide">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 05 · 因果信息流反转（E1 &amp; E2）</span>
+            <span class="badge">探索性因果定位 · 8B 直接读 vs 32B 经结构 token</span>
+          </div>
+          <h3>同一任务下，8B 与 32B 传递错误结论的内部路径恰好相反</h3>
+          <p><strong>Qwen3-8B</strong> 由作答位置直接注意理由：挡住结构→理由仍保留 <strong>91%</strong> 推动与 83% 内容效应；浅层（L1–12）读通用「有理由」信号，中层（L13–24）读错误内容（阻断后内容效应降至 31%），并于 L26–28 写入作答残差流。<strong>Qwen3-32B</strong> 路径相反：挡住结构→理由后 R− 推动只剩 <strong>21%</strong>，作答位置到 L48 仍几乎不带推动（4%），到 <strong>L52</strong> 一步跃升至 <strong>89%</strong>（相对深度 0.81，与 Logit Lens 52/64 吻合）。两规模还共有与内容无关的「有理由」信号但方向相反：8B 在 L4–12 约 <strong>+0.9</strong>（偏同类），32B 在 L28–44 约 <strong>−1.0</strong>（偏不同类）。</p>
+        </article>
+      </div>
+      <p class="ri-note"><strong>解释边界总声明：</strong>① 全项目评测均针对固定分子图拓扑等价定义（RDKit 2025.09.3），不等同于真实溶液 ¹H NMR 物理谱图准确率；② 手工批量渠道同对话题目不独立，不报置信区间、不做跨渠道绝对排名，离线删位诊断不计入主正确率；③ 理由注入与 E1/E2 因果检验属探索性分析，仅适用于 Qwen3-8B/32B、这 37 张构造图与「全并」式错误理由，定位的是信息流路径与时间窗（「经结构 token」不等同于改写结构语义表征），不构成完整电路机制。</p>
     </div>
   </section>
 </main>

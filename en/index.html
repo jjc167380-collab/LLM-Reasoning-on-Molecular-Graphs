@@ -302,7 +302,7 @@ footer .mono { word-break: break-all; }
 .author-credit strong { color:var(--ink); }
 .author-credit a { color:var(--accent); text-underline-offset:4px; }
 </style>
-<link rel="stylesheet" href="../theme.css?v=3">
+<link rel="stylesheet" href="../theme.css?v=4">
 <link rel="alternate" hreflang="zh-CN" href="../">
 </head>
 <body>
@@ -313,7 +313,7 @@ footer .mono { word-break: break-all; }
     <nav class="nav" aria-label="Sections">
       <a href="#task">Task</a><a href="#leaderboard">Leaderboard</a><a href="#gap">Format gap</a>
       <a href="#hard-graphs">Challenge graphs</a><a href="#failures">Failures</a><a href="#trajectory">Reasoning traces</a><a href="#exp2">Representations</a>
-      <a href="#methods">Methods and limitations</a><a href="#next">Rationale &amp; causal</a>
+      <a href="#methods">Methods and limitations</a><a href="#next">Rationale &amp; causal</a><a href="#takeaways">Takeaways</a>
     </nav>
     <a class="lang-switch" href="../" lang="zh-CN" hreflang="zh-CN" aria-label="Read in Chinese">ZH</a>
     <a class="repo-link" href="https://github.com/jjc167380-collab/LLM-Reasoning-on-Molecular-Graphs">GitHub ↗</a>
@@ -577,6 +577,59 @@ footer .mono { word-break: break-all; }
         <div id="riCausalTable" class="scroll-x"></div>
       </div>
       <p class="ri-note" id="riNote"></p>
+    </div>
+  </section>
+
+  <section id="takeaways">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="k">10 · Key Conclusions &amp; Insights</span>
+        <h2>From output format to internal information flow: five takeaways</h2>
+        <p class="muted">Synthesizing behavioral benchmarks, hard-graph interventions, post-hoc text representations, and 8B/32B causal tests to separate serialization failures, symmetry errors, and rationale steering.</p>
+      </div>
+      <div class="takeaways-grid">
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 01 · OUTPUT INTERFACE EFFECT</span>
+            <span class="badge">Cross-model confirmed · +12 to +62 pp</span>
+          </div>
+          <h3>Separate reasoning ability from serialization bottlenecks</h3>
+          <p>On the 50-molecule main cohort, <strong>every model with exact answers performs better row-wise than compact</strong> (and in a 160-molecule 2×2×2 factorial ablation, row-wise formatting alone adds <strong>+61.25 pp</strong>, Holm p = 4.78×10⁻²⁸), with the gap widening as hydrogen count grows. Trace cases (e.g., DeepSeek B01-02 writing 172 vs. 171 bits) show compact failures stem mainly from bit-width serialization rather than reasoning.</p>
+        </article>
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 02 · CONSTRUCTED HARD GRAPHS</span>
+            <span class="badge">Polarization · 8/8 exact vs. 8/8 all-merge</span>
+          </div>
+          <h3>Strong models exhibit internally consistent all-merge failures on 1-WL hard graphs</h3>
+          <p>On locally indistinguishable 20H/24H challenge graphs (H1), models split sharply: GPT-6.2 Astra and Gemini-4-Carbon score <strong>8/8 exact</strong>, Claude Opus 5.5 and GPT-6.2 Sol collapse into <strong>8/8 self-consistent all-merge</strong>, DeepSeek all-merges 5/8, and Kimi shows the reverse pattern (4/4 hard exact, 4/4 control wrong). Stage replacement places the first observable error at pairwise judgments, though grouping/delivery can also fail independently.</p>
+        </article>
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 03 · LIMITS OF STATIC REPRESENTATIONS</span>
+            <span class="badge">Methodological bound · Exp2 &amp; Probe HOLD</span>
+          </div>
+          <h3>Post-hoc explanations restate answers; static probes do not prove reasoning</h3>
+          <p>In Exp2, surface text features T (6 scalars + char 2–4 gram TF-IDF) already reach AUROC <strong>0.984–0.996</strong> and raw L0 token embeddings reach <strong>1.000</strong>, leaving no confirmed gain from Qwen3-8B embeddings E over G+T. Similarly, the Qwen3-32B pre-query probe (0.892) trails the pure input baseline (0.979) and drops to 0.594 under consistent relabeling (<strong>HOLD</strong>).</p>
+        </article>
+        <article class="takeaway-card">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 04 · SCALE DIVERGENCE UNDER RATIONALE INJECTION</span>
+            <span class="badge">Exploratory · 37 graphs × 6,320 passes</span>
+          </div>
+          <h3>32B is steered far more strongly than 8B—and relies heavily on explicit conclusions</h3>
+          <p>Correct rationales show no confirmed unique gain over unrelated rationales (R+ − Rx crosses zero at both scales), while all-merge wrong rationales R− push 32B <strong>3.6× harder</strong> than 8B (R− − R0: <strong>+9.489</strong> vs. +2.639; content R− − Rx: <strong>+11.150</strong> vs. +1.606). Removing explicit conclusion sentences (R−m) removes <strong>~92% of 32B's push</strong> (+0.794 left), whereas 8B retains most of it (+2.244).</p>
+        </article>
+        <article class="takeaway-card wide">
+          <div class="takeaway-head">
+            <span class="takeaway-num">INSIGHT 05 · REVERSED CAUSAL PATHWAYS (E1 &amp; E2)</span>
+            <span class="badge">Exploratory localization · 8B direct vs. 32B via structure tokens</span>
+          </div>
+          <h3>8B and 32B route incorrect conclusions along opposite internal pathways</h3>
+          <p><strong>Qwen3-8B</strong> reads rationales directly from the decision position: blocking structure→rationale keeps <strong>91%</strong> of total push and 83% of content effect; early layers (L1–12) read a generic "rationale present" signal, middle layers (L13–24) read error content (dropping to 31% when blocked), and L26–28 write it into the decision residual stream. <strong>Qwen3-32B</strong> takes the opposite route: blocking structure→rationale leaves only <strong>21%</strong> of R− push, and the decision state carries almost no push through L48 (4%) before jumping to <strong>89% at L52</strong> (relative depth 0.81, matching the 52/64 logit lens). Both models also carry a content-independent "rationale present" signal with opposite signs: <strong>+0.9</strong> in 8B (L4–12, toward "same") vs. <strong>−1.0</strong> in 32B (L28–44, toward "different").</p>
+        </article>
+      </div>
+      <p class="ri-note"><strong>Scope &amp; interpretation boundaries:</strong> (1) All tasks evaluate fixed molecular-graph topological equivalence (RDKit 2025.09.3), not physical solution ¹H NMR accuracy; (2) manual batch channels share conversation context, omit bootstrap CIs, and are not ranked across channels, and offline bit-deletion diagnostics are excluded from headline accuracy; (3) rationale injection and E1/E2 causal tests are exploratory, scoped to Qwen3-8B/32B, these 37 constructed graphs, and all-merge wrong rationales—routing through structure tokens localizes information flow rather than proving semantic rewriting or a complete circuit.</p>
     </div>
   </section>
 </main>
