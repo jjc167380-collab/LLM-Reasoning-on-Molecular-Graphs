@@ -171,9 +171,9 @@
     ],
     "enriched_cells": {},
     "platform": "Qoder CN",
-    "review_status": "provisional"
+    "review_status": "official"
   },
-  "status_note": "Kimi 成绩为已保存答卷的离线复评。逐会话工具日志尚未归档，工具状态暂按登记配置处理。重复题号按冻结规则判为格式失败。",
+  "status_note": "Kimi K3.1 Pro 已补齐逐会话采集与工具日志并完成正式入账判分；授权范围为主榜 50 个结构与 8 张 H1 难题（不含 E1–E4 富集面板），重复题号按冻结规则判为格式失败。",
   "coverage": [
     {
       "model": "DeepSeek Flash v2",

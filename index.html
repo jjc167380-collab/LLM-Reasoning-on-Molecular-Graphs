@@ -1147,7 +1147,7 @@ footer .mono { word-break: break-all; }
       const g = byId[d.g], c = g.cells[d.r], r = R.runs[d.r];
       return `<b>${esc(r.name)}</b><br>${g.items.join(' / ')} · ${SN[g.stratum]} · 图对 ${g.pair}<br>${c ? (STNAME[c.status] || c.status) + (c.all_merge ? '，全部合并成一类' : '') : '未授权或未采集'}`;
     });
-    $('#matrixNote').textContent = `每行一个配置，名称后的数字为严格正确的张数。Kimi 的复评范围为 8 张 H1。carbon（API）只做了 H1 且因额度中断；Claude 的 E4 一批 10 张被平台拦截，计为未交付。`;
+    $('#matrixNote').textContent = `每行一个配置，名称后的数字为严格正确的张数。Kimi 的授权范围为 8 张 H1（不含 E1–E4）。carbon（API）只做了 H1 且因额度中断；Claude 的 E4 一批 10 张被平台拦截，计为未交付。`;
   }
   matrix();
 

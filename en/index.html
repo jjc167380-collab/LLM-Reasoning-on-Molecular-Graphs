@@ -1165,7 +1165,7 @@ footer .mono { word-break: break-all; }
       const g = byId[d.g], c = g.cells[d.r], r = R.runs[d.r];
       return `<b>${esc(r.name)}</b><br>${g.items.join(' / ')} · ${SN[g.stratum]} · Graph pair ${g.pair}<br>${c ? (STNAME[c.status] || c.status) + (c.all_merge ? ', all hydrogens merged' : '') : 'Outside scope or uncollected'}`;
     });
-    $('#matrixNote').textContent = `Each row is one configuration; the number after its name counts exact answers. Kimi's provisional review covers the eight H1 graphs. Carbon API attempted only H1 in this set and stopped when quota ran out. One ten-graph E4 batch for Claude was blocked and counted as missing.`;
+    $('#matrixNote').textContent = `Each row is one configuration; the number after its name counts exact answers. Kimi's authorized scope covers the eight H1 graphs (excluding E1–E4). Carbon API attempted only H1 in this set and stopped when quota ran out. One ten-graph E4 batch for Claude was blocked and counted as missing.`;
   }
   matrix();
 

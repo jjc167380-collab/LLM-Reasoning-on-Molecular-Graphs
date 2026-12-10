@@ -26,7 +26,7 @@
   "API 推理字段": "API reasoning field",
   "DeepSeek 从局部环境相似推到所有氢等价。Kimi 通过环及外部连接来区分顶点，这张难图答对。": "DeepSeek inferred that every hydrogen was equivalent from similar local environments. Kimi used cycles and their external connections to distinguish vertices and answered this graph correctly.",
   "Kimi 在 H1 四张难图中答对 4 张，四张对照图均失分。这是当前 8 张图的描述性结果。": "Kimi answered all four hard H1 graphs correctly and missed all four controls. These counts describe the eight H1 graphs.",
-  "Kimi 成绩为已保存答卷的离线复评。逐会话工具日志尚未归档，工具状态暂按登记配置处理。重复题号按冻结规则判为格式失败。": "Kimi scores are a provisional offline rescore of saved answers. Per-session tool logs have yet to be archived, so the review uses the registered tool configuration. Duplicate item IDs count as format failures under the frozen rules.",
+  "Kimi K3.1 Pro 已补齐逐会话采集与工具日志并完成正式入账判分；授权范围为主榜 50 个结构与 8 张 H1 难题（不含 E1–E4 富集面板），重复题号按冻结规则判为格式失败。": "Kimi K3.1 Pro is formally logged and scored with per-session tool logs archived; its authorized scope covers the 50 main structures and eight H1 challenge graphs (excluding E1–E4). Duplicate item IDs count as format failures under the frozen rules.",
   "Kimi 排除了它尝试的镜像，进而判为全异。DeepSeek 找到非平凡对称并答对。": "Kimi rejected the reflections it tried and concluded that every hydrogen differed. DeepSeek identified a nontrivial symmetry and answered correctly.",
   "Qoder 会话推理文本": "Qoder conversation trace",
   "vLLM 推理字段": "vLLM reasoning field",
