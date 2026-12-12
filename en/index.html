@@ -140,10 +140,11 @@ svg .ink { fill: var(--ink); }
 .axisl { stroke: var(--axis); stroke-width: 1; }
 .slope-line { stroke: var(--axis); stroke-width: 2; fill: none; }
 .slope-g { cursor: pointer; }
-.slope-g:hover .slope-line, .slope-g.on .slope-line { stroke: var(--accent); stroke-width: 3; }
+.slope-g:focus, .slope-g:focus-visible { outline: none; }
+.slope-g:hover .slope-line, .slope-g.on .slope-line, .slope-g:focus-visible .slope-line { stroke: var(--accent); stroke-width: 3; }
 .slope-g .dot { fill: var(--plate); stroke: var(--axis); stroke-width: 2; }
-.slope-g:hover .dot, .slope-g.on .dot { stroke: var(--accent); fill: var(--accent); }
-.slope-g.on text, .slope-g:hover text { fill: var(--ink); font-weight: 600; }
+.slope-g:hover .dot, .slope-g.on .dot, .slope-g:focus-visible .dot { stroke: var(--accent); fill: var(--accent); }
+.slope-g.on text, .slope-g:hover text, .slope-g:focus-visible text { fill: var(--ink); font-weight: 600; }
 .hit { fill: transparent; stroke: transparent; stroke-width: 14; }
 .st-exact { fill: var(--s-exact); } .st-wrong { fill: var(--s-wrong); } .st-format { fill: var(--s-format); }
 .st-trunc { fill: var(--s-trunc); } .st-none { fill: var(--s-none); }
