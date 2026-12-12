@@ -3,8 +3,8 @@
   color-scheme: dark;
   --bg:#080b15; --plate:#101727; --ink:#eff4ff; --muted:#aebad3; --faint:#8391ad;
   --hair:#25334d; --axis:#506483; --accent:#aaf2d4; --accent-soft:#1a373c;
-  --s-exact:#56a5ff; --s-wrong:#fe866e; --s-format:#54d4ac; --s-trunc:#f2ba65; --s-none:#566583;
-  --seq-0:#172131; --seq-1:#213c6c; --seq-2:#8f9ffb; --seq-3:#568bff; --seq-4:#74afff; --seq-5:#c1e5ff;
+  --s-exact:#56a5ff; --s-wrong:#fe866e; --s-format:#ab68ba; --s-trunc:#f2ba65; --s-none:#566583;
+  --seq-0:#172131; --seq-1:#213c6c; --seq-2:#3a66c4; --seq-3:#568bff; --seq-4:#74afff; --seq-5:#c1e5ff;
   --atom-c:#92a6d1; --atom-o:#ff846d; --atom-h:#e1f0ff; --atom-h-ring:#7184ad;
 }
 html { scroll-padding-top: 88px; scroll-behavior:smooth; }
@@ -262,4 +262,47 @@ footer .public-links { display:flex; gap:15px; flex-wrap:wrap; }
 }
 @media (max-width: 780px) {
   .takeaways-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Key findings at a glance (sits right under the hero) ---------- */
+.summary { padding-block:clamp(34px,4.5vw,58px); border-top:0;
+  background:linear-gradient(180deg,#0b1226,transparent 70%); }
+.sum-head { display:flex; justify-content:space-between; align-items:flex-end; gap:18px 40px; flex-wrap:wrap; margin-bottom:22px; }
+.sum-head .sec-head { margin-bottom:0; max-width:640px; }
+.conf-legend { list-style:none; margin:0; padding:0; display:grid; gap:6px; font-size:12px; color:var(--muted); }
+.conf-legend li { display:flex; align-items:center; gap:9px; }
+.conf { display:inline-flex; align-items:center; gap:5px; flex:none; border:1px solid currentColor; border-radius:999px;
+  padding:1px 9px 1px 4px; font:600 11.5px/1.6 var(--font-body); white-space:nowrap; }
+.conf i { display:grid; place-items:center; width:15px; height:15px; border-radius:50%; font:700 10px/1 var(--font-body); font-style:normal; }
+.conf-ok   { color:#aaf2d4; } .conf-ok i   { background:#aaf2d4; color:#071a20; }
+.conf-exp  { color:#e9cf9f; } .conf-exp i  { background:transparent; color:#e9cf9f; font-size:13px; }
+.conf-meth { color:#a9bfec; } .conf-meth i { background:#a9bfec; color:#0b1530; }
+.sum-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
+.sum-card { grid-column:span 2; position:relative; display:grid; align-content:start; gap:6px;
+  padding:16px 18px 14px; border:1px solid #2f4166; border-radius:14px; color:var(--ink); text-decoration:none;
+  background:linear-gradient(150deg,#16213a,#0e1628 78%); box-shadow:0 12px 30px #02040c38;
+  transition:border-color .2s, transform .2s; }
+.sum-card:nth-child(n+4) { grid-column:span 3; }
+.sum-card:hover { border-color:#8acec5; transform:translateY(-2px); }
+.sum-top { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.sum-ico { width:34px; height:34px; padding:6px; flex:none; border-radius:10px; background:#1b2c4b; border:1px solid #3b5584;
+  fill:none; stroke:#aaf2d4; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.sum-n { font:600 12px var(--font-mono); color:var(--faint); letter-spacing:.06em; margin-right:auto; }
+.sum-big { font:700 clamp(26px,2.9vw,38px)/1.1 var(--font-display); letter-spacing:-.02em; color:#f1f6ff; white-space:nowrap; }
+.sum-big small { font-size:.42em; font-weight:600; letter-spacing:0; color:var(--muted); margin-left:6px; }
+.sum-cap { font-size:12px; color:var(--faint); line-height:1.5; }
+.sum-card p { margin-top:6px; font-size:13.5px; line-height:1.7; color:var(--muted); max-width:none; }
+.sum-card p strong { display:block; color:var(--ink); font-size:14.5px; font-weight:700; margin-bottom:2px; }
+.sum-go { margin-top:auto; padding-top:8px; font:500 12px var(--font-mono); color:#aaf2d4; }
+.sum-card:hover .sum-go span { display:inline-block; transform:translateX(3px); transition:transform .2s; }
+.sum-more { display:inline-block; margin-top:14px; font-size:13px; color:var(--muted); text-decoration:none; }
+.sum-more:hover { color:var(--accent); }
+@media (max-width:980px) {
+  .sum-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sum-card, .sum-card:nth-child(n+4) { grid-column:auto; }
+  .sum-card:last-child { grid-column:1/-1; }
+}
+@media (max-width:620px) {
+  .sum-grid { grid-template-columns:minmax(0,1fr); }
+  .sum-big { white-space:normal; }
 }

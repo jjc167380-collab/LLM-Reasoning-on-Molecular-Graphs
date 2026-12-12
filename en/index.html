@@ -302,7 +302,7 @@ footer .mono { word-break: break-all; }
 .author-credit strong { color:var(--ink); }
 .author-credit a { color:var(--accent); text-underline-offset:4px; }
 </style>
-<link rel="stylesheet" href="../theme.css?v=4">
+<link rel="stylesheet" href="../theme.css?v=5">
 <link rel="alternate" hreflang="zh-CN" href="../">
 </head>
 <body>
@@ -311,7 +311,7 @@ footer .mono { word-break: break-all; }
   <div class="wrap">
     <a class="brand" href="#top" aria-label="Hydrogen equivalence benchmark, back to top"><span class="brand-mark" aria-hidden="true">H</span>Hydrogen Equivalence</a>
     <nav class="nav" aria-label="Sections">
-      <a href="#task">Task</a><a href="#leaderboard">Leaderboard</a><a href="#gap">Format gap</a>
+      <a href="#summary">Summary</a><a href="#task">Task</a><a href="#leaderboard">Leaderboard</a><a href="#gap">Format gap</a>
       <a href="#hard-graphs">Challenge graphs</a><a href="#failures">Failures</a><a href="#trajectory">Reasoning traces</a><a href="#exp2">Representations</a>
       <a href="#methods">Methods and limitations</a><a href="#next">Rationale &amp; causal</a><a href="#takeaways">Takeaways</a>
     </nav>
@@ -338,6 +338,57 @@ footer .mono { word-break: break-all; }
       <div class="tiles" id="tiles"></div>
     </div>
   </div>
+
+  <section id="summary" class="summary">
+    <div class="wrap">
+      <div class="sum-head">
+        <div class="sec-head">
+          <span class="k">Key findings at a glance</span>
+          <h2>Five conclusions in one minute</h2>
+          <p class="muted">Each card gives one headline number and one sentence; click through to the evidence. Full discussion and scope limits are in Section 10.</p>
+        </div>
+        <ul class="conf-legend"><li><span class="conf conf-ok"><i aria-hidden="true">✓</i>Confirmed</span><span>cross-model behavioral result</span></li><li><span class="conf conf-exp"><i aria-hidden="true">◐</i>Exploratory</span><span>Qwen3-8B/32B and 37 constructed graphs only</span></li><li><span class="conf conf-meth"><i aria-hidden="true">!</i>Methodological caveat</span><span>limits what can be concluded</span></li></ul>
+      </div>
+      <div class="sum-grid">
+        <a class="sum-card" href="#gap">
+          <div class="sum-top"><svg class="sum-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h18"/><path d="M3 11h9M3 15h9M3 19h9"/><path d="m15.5 15.5 2 2 3.5-4"/></svg><span class="sum-n">01</span><span class="conf conf-ok"><i aria-hidden="true">✓</i>Confirmed</span></div>
+          <div class="sum-big num">+12–62<small>pp</small></div>
+          <div class="sum-cap">row-wise − compact exact accuracy; no configuration reverses</div>
+          <p><strong>Reasoning is not the same as writing it out.</strong> Every model with valid answers does better row-wise, and the gap widens with more hydrogens; compact losses come mostly from bit strings of the wrong length.</p>
+          <span class="sum-go">03 Format gap <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="sum-card" href="#hard-graphs">
+          <div class="sum-top"><svg class="sum-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.5" cy="8" r="1.8"/><circle cx="9.5" cy="8" r="1.8"/><circle cx="7" cy="13" r="1.8"/><path d="M6.3 8h1.4M5.4 9.6l.8 1.7M8.6 9.6l-.8 1.7"/><circle cx="14.5" cy="8" r="1.8"/><circle cx="19.5" cy="8" r="1.8"/><circle cx="17" cy="13" r="1.8"/><path d="M16.3 8h1.4M15.4 9.6l.8 1.7M18.6 9.6l-.8 1.7"/><path d="M8 19h8"/><path d="M10.5 17.5 13.5 20.5"/></svg><span class="sum-n">02</span><span class="conf conf-ok"><i aria-hidden="true">✓</i>Confirmed</span></div>
+          <div class="sum-big num">8/8 ⇄ 8/8</div>
+          <div class="sum-cap">hard set H1: two models all exact, two all-merge</div>
+          <p><strong>Strong models polarize on hard graphs.</strong> Where local neighborhoods match but global symmetry differs, some models get every graph right and others consistently merge all hydrogens into one class.</p>
+          <span class="sum-go">04 Challenge graphs <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="sum-card" href="#exp2">
+          <div class="sum-top"><svg class="sum-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 10h6M4 14h4"/><circle cx="15" cy="14" r="4"/><path d="m18 17 3 3"/></svg><span class="sum-n">03</span><span class="conf conf-meth"><i aria-hidden="true">!</i>Methodological caveat</span></div>
+          <div class="sum-big num">0.984–0.996<small>AUROC</small></div>
+          <div class="sum-cap">correctness predicted from explanation text alone</div>
+          <p><strong>Post-hoc explanations mostly restate the answer.</strong> Qwen hidden states add no confirmed gain, so static probes are not evidence of a reasoning mechanism.</p>
+          <span class="sum-go">07 Representations <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="sum-card" href="#next">
+          <div class="sum-top"><svg class="sum-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18"/><rect x="5" y="14" width="5" height="6.5" rx="1"/><rect x="14" y="4" width="5" height="16.5" rx="1"/></svg><span class="sum-n">04</span><span class="conf conf-exp"><i aria-hidden="true">◐</i>Exploratory</span></div>
+          <div class="sum-big num">3.6×</div>
+          <div class="sum-cap">push of wrong rationales on 32B ÷ on 8B</div>
+          <p><strong>The larger model is steered harder by wrong rationales.</strong> Removing the explicit conclusion sentence erases ~92% of the push on 32B, while 8B keeps most of it.</p>
+          <span class="sum-go">09 Rationale injection <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="sum-card" href="#next">
+          <div class="sum-top"><svg class="sum-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="16" r="2"/><circle cx="20" cy="16" r="2"/><circle cx="12" cy="6" r="2"/><path d="M6 16h12"/><path d="M5.3 14.4 10.6 7.6M13.4 7.6l5.3 6.8"/></svg><span class="sum-n">05</span><span class="conf conf-exp"><i aria-hidden="true">◐</i>Exploratory</span></div>
+          <div class="sum-big num">91% / 21%</div>
+          <div class="sum-cap">push retained after blocking structure → rationale: 8B / 32B</div>
+          <p><strong>The two scales route wrong conclusions in opposite ways.</strong> 8B reads the rationale directly at the decision position; 32B relays it through structure tokens and only reaches the decision position at layer 52.</p>
+          <span class="sum-go">09 Causal tests <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+      <a class="sum-more" href="#takeaways">Full discussion and scope limits → Section 10</a>
+    </div>
+  </section>
 
   <section id="task">
     <div class="wrap">
