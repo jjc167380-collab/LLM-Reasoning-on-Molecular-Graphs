@@ -67,7 +67,7 @@ section { padding-block:clamp(40px,6vw,78px); border-top-color:#2635518a; }
 .sec-head { gap:9px; margin-bottom:23px; }
 .sec-head .k { color:#aaf2d4; }
 .sec-head .k::after { width:32px; }
-h2 { font-size:clamp(26px,3.3vw,43px); letter-spacing:-.025em; }
+h2 { font-size:clamp(24px,2.7vw,36px); letter-spacing:-.025em; max-width:34em; }
 .plate,.cond div { background:linear-gradient(145deg,#141d31,#0d1425 80%); border:1px solid #2a395a; border-radius:14px; box-shadow:0 12px 30px #02040c38; }
 .plate { padding:clamp(14px,2vw,22px); }
 .lb-item { background:linear-gradient(105deg,#151f34,#0f1729); border-color:#2a395a; }

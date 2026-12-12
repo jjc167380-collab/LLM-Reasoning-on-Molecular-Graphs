@@ -296,7 +296,7 @@ footer .mono { word-break: break-all; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
-<link rel="stylesheet" href="./theme.css?v=5">
+<link rel="stylesheet" href="./theme.css?v=6">
 <link rel="alternate" hreflang="en" href="./en/">
 </head>
 <body>
@@ -329,7 +329,6 @@ footer .mono { word-break: break-all; }
         <canvas id="heroCanvas" role="img" aria-label="布洛芬 18 个氢的 153 个氢对关系，在分行写法和紧凑写法之间变形"></canvas>
         <figcaption><span id="heroCap"></span><button type="button" class="ghost" id="heroToggle">切换写法</button></figcaption>
       </figure>
-      <div class="tiles" id="tiles"></div>
     </div>
   </div>
 
@@ -388,7 +387,7 @@ footer .mono { word-break: break-all; }
     <div class="wrap">
       <div class="sec-head">
         <span class="k">01 · 题目</span>
-        <h2>哪些氢在拓扑上等价</h2>
+        <h2>布洛芬的 18 个氢只分成 8 类，同类氢可以互换</h2>
         <p class="muted">以布洛芬为例（不是评测题目）。18 个氢分成 8 类：同一类的氢在分子图里可以互换。点一个氢或右边的类别，看它的同类和它在两种写法里对应的位置。拖动可旋转，结构是 RDKit 生成的三维构象。</p>
       </div>
       <div class="grid2">
@@ -423,7 +422,7 @@ footer .mono { word-break: break-all; }
     <div class="wrap">
       <div class="sec-head">
         <span class="k">02 · 排行榜</span>
-        <h2>谁答得最好</h2>
+        <h2>GPT-6.2 astra 综合最好：分行全对，紧凑 86%，难图 47/48</h2>
         <p class="muted">主榜 50 个天然分子两种写法的严格正确率，加上 8 张难题 H1 和 48 张难图的结果。点一行展开详情。</p>
       </div>
       <div class="row lb-controls">
@@ -468,7 +467,7 @@ footer .mono { word-break: break-all; }
     <div class="wrap">
       <div class="sec-head">
         <span class="k">04 · 难图</span>
-        <h2>自洽地全部合并</h2>
+        <h2>强模型在难图上两极分化：要么全对，要么把氢全部并成一类</h2>
         <p class="muted">48 张构造的三正则碳图，每个碳上一个氢。难图里每个氢都各成一类，但一跳、两跳的局部邻域完全相同；对照图保留层间交换，确实有等价的氢。常见错误是把整张图的氢并成一类，答案内部自洽，却是错的（格子里标 M）。外框标出 8 张难题 H1。</p>
       </div>
       <div class="plate stack">
@@ -483,7 +482,7 @@ footer .mono { word-break: break-all; }
     <div class="wrap">
       <div class="sec-head">
         <span class="k">05 · 失败</span>
-        <h2>错在哪里</h2>
+        <h2>紧凑写法的失败大多是格式错，不是推理错</h2>
         <p class="muted">每个配置在主榜每种写法下的 50 份作答（carbon API 为 30 份）按结果分类。紧凑写法的失败大多是格式：关系串长度不对、被截断。语义错误很少。</p>
       </div>
       <div class="plate stack">
@@ -504,7 +503,7 @@ footer .mono { word-break: break-all; }
     <div class="wrap">
       <div class="sec-head">
         <span class="k">06 · 推理轨迹</span>
-        <h2>从分组判断到最终答卷</h2>
+        <h2>推理文本能定位错在哪一步：写串、判对称，还是套错结构</h2>
         <p class="muted">把模型输出的可见推理文本与同题答卷、离线评分对齐，定位位宽失误、过度合并和过度拆分。案例只展示可核验的文本与答卷之间的对应关系。</p>
       </div>
       <div id="traceCoverage" class="trace-coverage" aria-label="轨迹归档范围"></div>
@@ -538,7 +537,7 @@ footer .mono { word-break: break-all; }
     <div class="wrap">
       <div class="sec-head">
         <span class="k">08 · 方法与局限</span>
-        <h2>怎么采集，哪里不完美</h2>
+        <h2>规则先冻结、每题只问一次，失败全部计入分母</h2>
         <p class="muted">题目、题面、判分规则在采集前冻结。每道计划题只请求一次，失败、截断、拦截都留在分母里。订阅模型按 10 题一个对话手工采集，API 模型逐题自动采集。</p>
       </div>
       <div class="grid2">
@@ -558,7 +557,7 @@ footer .mono { word-break: break-all; }
     <div class="wrap">
       <div class="sec-head">
         <span class="k">09 · 理由注入与因果检验（探索性）</span>
-        <h2>错误理由如何带偏 Qwen3-8B 与 Qwen3-32B</h2>
+        <h2>错误理由对 Qwen3-32B 的推动是 8B 的 3.6 倍，且走相反的内部路径</h2>
         <p class="muted">在 37 张同时有强模型正确理由（R+）与错误全并理由（R−）的构造图上（每模型 6,320 次缓存前向），比较 Qwen3-8B（36 层）与 Qwen3-32B（64 层）的行为偏向与逐层透镜，并在两个模型上分别用注意力阻断（E1，各 17,168 次）与作答位置残差替换（E2，8B 47,360 次、32B 42,624 次）定位信息流。</p>
       </div>
       <div class="cond" id="cond"></div>
@@ -749,22 +748,6 @@ footer .mono { word-break: break-all; }
   const rate = (r, arm) => r.arms[arm].exact / r.arms[arm].planned;
   runs.sort((a, b) => rate(b, 'rows') - rate(a, 'rows') || rate(b, 'compact') - rate(a, 'compact'));
   const CHANNEL = { local_agent: 'Codex 本地读取', attachment: '订阅附件', api: 'API 逐题', plain_text: '纯文本' };
-
-  /* ---------- hero ---------- */
-  const comparable = runs.filter(r => r.arms.rows.exact + r.arms.compact.exact > 0);
-  const diffs = comparable.map(r => r.paired.rows_minus_compact * 100);
-  const h1Full = runs.filter(r => r.H1.length && r.H1.every(x => x.status === 'exact'));
-  const h1Merge = runs.filter(r => r.H1.length && r.H1.every(x => x.all_merge));
-  const ds = R.exp2.samples.find(s => s.run === 'deepseek-flash-api-v2' && s.sample === 'enriched' && s.gate === 'ok');
-  const inc = ds ? ds.increments['G+T+E - G+T'] : null, ci = ds && ds.bootstrap95 ? ds.bootstrap95['G+T+E - G+T'] : null;
-  const sgn = x => (x >= 0 ? '+' : '−') + Math.abs(x);
-  $('#tiles').innerHTML = `
-    <div class="tile"><span class="big num">+${Math.round(Math.min(...diffs))} 至 +${Math.round(Math.max(...diffs))}</span>
-      <span class="lab">分行减紧凑的百分点，${comparable.length} 个有正确作答的配置，没有一个反过来</span></div>
-    <div class="tile"><span class="big num">${h1Full.length} 全对 · ${h1Merge.length} 全并</span>
-      <span class="lab">8 张难题 H1：${h1Full.map(r => r.name).join('、')} 全对；${h1Merge.map(r => r.name).join('、')} 每张都把氢并成一类</span></div>
-    <div class="tile"><span class="big num">${inc == null ? '—' : sgn(inc.toFixed(3))}</span>
-      <span class="lab">实验二加入 Qwen 表征后的 AUROC 增量（DeepSeek 富集面板${ci ? `，95% 区间 ${sgn(ci[0].toFixed(3))} 至 ${sgn(ci[1].toFixed(3))}` : ''}）</span></div>`;
 
   /* ---------- molecule ---------- */
   const CLS_COLORS = ['--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8'];
